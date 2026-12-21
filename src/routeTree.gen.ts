@@ -19,11 +19,14 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProviderRouteImport } from './routes/provider'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedBecomeAProviderRouteImport } from './routes/_authenticated/become-a-provider'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as CategoriesIndexRouteImport } from './routes/categories/index'
 import { Route as CategoriesSlugRouteImport } from './routes/categories/$slug'
 import { Route as ProviderIndexRouteImport } from './routes/provider.index'
 import { Route as ProviderSectionRouteImport } from './routes/provider.$section'
 import { Route as ProvidersSlugRouteImport } from './routes/providers/$slug'
+import { Route as AuthenticatedBookServiceIdRouteImport } from './routes/_authenticated/book.$serviceId'
+import { Route as AuthenticatedBookingsBookingIdRouteImport } from './routes/_authenticated/bookings.$bookingId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -75,6 +78,12 @@ const AuthenticatedBecomeAProviderRoute =
     path: '/become-a-provider',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const CategoriesIndexRoute = CategoriesIndexRouteImport.update({
   id: '/categories/',
   path: '/categories/',
@@ -100,6 +109,18 @@ const ProvidersSlugRoute = ProvidersSlugRouteImport.update({
   path: '/providers/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBookServiceIdRoute =
+  AuthenticatedBookServiceIdRouteImport.update({
+    id: '/book/$serviceId',
+    path: '/book/$serviceId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBookingsBookingIdRoute =
+  AuthenticatedBookingsBookingIdRouteImport.update({
+    id: '/bookings/$bookingId',
+    path: '/bookings/$bookingId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -111,11 +132,14 @@ export interface FileRoutesByFullPath {
   '/provider': typeof ProviderRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/become-a-provider': typeof AuthenticatedBecomeAProviderRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/provider/$section': typeof ProviderSectionRoute
   '/providers/$slug': typeof ProvidersSlugRoute
   '/categories/': typeof CategoriesIndexRoute
   '/provider/': typeof ProviderIndexRoute
+  '/book/$serviceId': typeof AuthenticatedBookServiceIdRoute
+  '/bookings/$bookingId': typeof AuthenticatedBookingsBookingIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -126,11 +150,14 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/become-a-provider': typeof AuthenticatedBecomeAProviderRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/provider/$section': typeof ProviderSectionRoute
   '/providers/$slug': typeof ProvidersSlugRoute
   '/categories': typeof CategoriesIndexRoute
   '/provider': typeof ProviderIndexRoute
+  '/book/$serviceId': typeof AuthenticatedBookServiceIdRoute
+  '/bookings/$bookingId': typeof AuthenticatedBookingsBookingIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -144,11 +171,14 @@ export interface FileRoutesById {
   '/provider': typeof ProviderRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/become-a-provider': typeof AuthenticatedBecomeAProviderRoute
+  '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/provider/$section': typeof ProviderSectionRoute
   '/providers/$slug': typeof ProvidersSlugRoute
   '/categories/': typeof CategoriesIndexRoute
   '/provider/': typeof ProviderIndexRoute
+  '/_authenticated/book/$serviceId': typeof AuthenticatedBookServiceIdRoute
+  '/_authenticated/bookings/$bookingId': typeof AuthenticatedBookingsBookingIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -162,11 +192,14 @@ export interface FileRouteTypes {
     | '/provider'
     | '/reset-password'
     | '/become-a-provider'
+    | '/notifications'
     | '/categories/$slug'
     | '/provider/$section'
     | '/providers/$slug'
     | '/categories/'
     | '/provider/'
+    | '/book/$serviceId'
+    | '/bookings/$bookingId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -177,11 +210,14 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reset-password'
     | '/become-a-provider'
+    | '/notifications'
     | '/categories/$slug'
     | '/provider/$section'
     | '/providers/$slug'
     | '/categories'
     | '/provider'
+    | '/book/$serviceId'
+    | '/bookings/$bookingId'
   id:
     | '__root__'
     | '/'
@@ -194,11 +230,14 @@ export interface FileRouteTypes {
     | '/provider'
     | '/reset-password'
     | '/_authenticated/become-a-provider'
+    | '/_authenticated/notifications'
     | '/categories/$slug'
     | '/provider/$section'
     | '/providers/$slug'
     | '/categories/'
     | '/provider/'
+    | '/_authenticated/book/$serviceId'
+    | '/_authenticated/bookings/$bookingId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -288,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBecomeAProviderRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/categories/': {
       id: '/categories/'
       path: '/categories'
@@ -323,15 +369,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProvidersSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/book/$serviceId': {
+      id: '/_authenticated/book/$serviceId'
+      path: '/book/$serviceId'
+      fullPath: '/book/$serviceId'
+      preLoaderRoute: typeof AuthenticatedBookServiceIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bookings/$bookingId': {
+      id: '/_authenticated/bookings/$bookingId'
+      path: '/bookings/$bookingId'
+      fullPath: '/bookings/$bookingId'
+      preLoaderRoute: typeof AuthenticatedBookingsBookingIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedBecomeAProviderRoute: typeof AuthenticatedBecomeAProviderRoute
+  AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
+  AuthenticatedBookServiceIdRoute: typeof AuthenticatedBookServiceIdRoute
+  AuthenticatedBookingsBookingIdRoute: typeof AuthenticatedBookingsBookingIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBecomeAProviderRoute: AuthenticatedBecomeAProviderRoute,
+  AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
+  AuthenticatedBookServiceIdRoute: AuthenticatedBookServiceIdRoute,
+  AuthenticatedBookingsBookingIdRoute: AuthenticatedBookingsBookingIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

@@ -64,3 +64,20 @@ Visitors can read active rows only. No one can write from the app until roles ex
 - **Coverage**: `service_areas` lists the cities/neighbourhoods a provider travels to, with an optional per-area travel fee. No rows means "home city only".
 - **Matching** (`search_providers`): a provider matches a city for visit services through their home city or an active branch, and for home-service/pickup services through `service_areas` (or the home city when none are listed). Further filters: weekday, maximum price (minor units), verified-only, same-day. Ranking is unchanged: verified, rating weight, completed bookings.
 - Client modules: `src/lib/provider-catalog.ts` (owner writes), `src/lib/hours.ts` (hours display), `src/lib/marketplace.ts` (search and public reads). Typed prices are converted to minor units only in `src/lib/pricing.ts`.
+
+## Bookings (Phase 4)
+
+One shared foundation (`bookings`, `booking_events`, `notifications`) with three workflows chosen by the service's booking type:
+
+- **Scheduled appointment**: customer picks a date and a time from `get_available_slots` (working hours minus existing appointments, in the provider's time zone from `countries.timezone`). An exclusion constraint on `bookings` makes overlapping appointments for one provider impossible.
+- **Instant**: an as-soon-as-possible request with no slot; the provider accepts or declines.
+- **Pickup and delivery**: pickup time plus pickup and delivery addresses, tracked through collected → processing → out for delivery.
+
+Status flow: `requested` → (`quoted` →) `confirmed` → `in_progress` (or the pickup steps) → `awaiting_confirmation` → `completed`; `declined` and `cancelled` are terminal. When the amount isn't known up front (quote, starting-from, hourly without a duration) the provider must send a price and the customer must accept it.
+
+Rules:
+- Nobody writes to `bookings` directly. Every step is a security-definer database function that checks the caller and the current state: `create_booking`, `provider_respond_booking`, `customer_accept_quote`, `provider_advance_booking`, `customer_confirm_completion`, `cancel_booking`. Each records a `booking_events` row and a notification for the other side.
+- Amounts are computed in the database from the service and coverage rows and snapshotted on the booking, so later price edits never change an existing booking.
+- Sample or ownerless listings cannot be booked. A provider is never assigned automatically; the customer always picks one.
+- Client module: `src/lib/bookings.ts` (no payment code). `src/lib/notifications.ts` + `useLiveNotifications` refresh open pages through a realtime subscription to the person's own notifications.
+- Not yet built: payments and cancellation fees (Phase 5), staff assignment, reminders, automatic expiry of unanswered requests, date-specific time off.

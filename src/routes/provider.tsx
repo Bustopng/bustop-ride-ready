@@ -3,6 +3,7 @@ import { ArrowLeft, Menu } from "lucide-react";
 import { useState } from "react";
 
 import { Logo } from "@/components/brand/Logo";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { PROVIDER_OVERVIEW, PROVIDER_SECTIONS } from "@/lib/provider-nav";
 
@@ -58,12 +59,18 @@ function ProviderLayout() {
           <Link to="/provider" aria-label="BUSTOP provider space">
             <Logo />
           </Link>
-          <Link to="/" className="rounded-full border px-4 py-2 text-sm font-semibold">
-            Customer app
-          </Link>
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+            <Link to="/" className="rounded-full border px-4 py-2 text-sm font-semibold">
+              Customer app
+            </Link>
+          </div>
         </header>
 
-        <main className="flex-1 pb-24 md:pb-0">
+        <main className="relative flex-1 pb-24 md:pb-0">
+          <div className="absolute right-8 top-8 z-10 hidden md:block">
+            <NotificationBell />
+          </div>
           <Outlet />
         </main>
 

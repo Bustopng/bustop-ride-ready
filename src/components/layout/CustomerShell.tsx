@@ -3,6 +3,7 @@ import { CalendarCheck, Compass, Home, MessageCircle, UserRound } from "lucide-r
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/Logo";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { useViewer } from "@/hooks/use-viewer";
 
 const tabs = [
@@ -67,7 +68,10 @@ export function CustomerShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <AccountControl />
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+            <AccountControl />
+          </div>
         </div>
       </header>
 

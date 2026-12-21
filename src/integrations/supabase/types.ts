@@ -14,6 +14,197 @@ export type Database = {
   }
   public: {
     Tables: {
+      booking_events: {
+        Row: {
+          actor_id: string | null
+          actor_role: Database["public"]["Enums"]["app_role"]
+          booking_id: string
+          created_at: string
+          id: string
+          note: string | null
+          status: Database["public"]["Enums"]["booking_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          actor_role: Database["public"]["Enums"]["app_role"]
+          booking_id: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          status: Database["public"]["Enums"]["booking_status"]
+        }
+        Update: {
+          actor_id?: string | null
+          actor_role?: Database["public"]["Enums"]["app_role"]
+          booking_id?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          status?: Database["public"]["Enums"]["booking_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_events_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bookings: {
+        Row: {
+          address_line: string | null
+          booking_type: Database["public"]["Enums"]["booking_type"]
+          branch_id: string | null
+          cancelled_by: Database["public"]["Enums"]["app_role"] | null
+          city_id: string | null
+          contact_phone: string
+          created_at: string
+          currency_code: string
+          customer_id: string
+          customer_name: string
+          customer_note: string | null
+          delivery_address_line: string | null
+          delivery_city_id: string | null
+          delivery_neighborhood: string | null
+          duration_minutes: number | null
+          id: string
+          location_mode: Database["public"]["Enums"]["booking_location_mode"]
+          neighborhood: string | null
+          pricing_model: Database["public"]["Enums"]["pricing_model"]
+          provider_id: string
+          provider_note: string | null
+          reference: string
+          scheduled_end: string
+          scheduled_start: string
+          service_amount_minor: number | null
+          service_id: string | null
+          service_name: string
+          status: Database["public"]["Enums"]["booking_status"]
+          timezone: string
+          total_minor: number | null
+          travel_fee_minor: number
+          unit_price_minor: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address_line?: string | null
+          booking_type: Database["public"]["Enums"]["booking_type"]
+          branch_id?: string | null
+          cancelled_by?: Database["public"]["Enums"]["app_role"] | null
+          city_id?: string | null
+          contact_phone: string
+          created_at?: string
+          currency_code: string
+          customer_id: string
+          customer_name: string
+          customer_note?: string | null
+          delivery_address_line?: string | null
+          delivery_city_id?: string | null
+          delivery_neighborhood?: string | null
+          duration_minutes?: number | null
+          id?: string
+          location_mode: Database["public"]["Enums"]["booking_location_mode"]
+          neighborhood?: string | null
+          pricing_model: Database["public"]["Enums"]["pricing_model"]
+          provider_id: string
+          provider_note?: string | null
+          reference: string
+          scheduled_end: string
+          scheduled_start: string
+          service_amount_minor?: number | null
+          service_id?: string | null
+          service_name: string
+          status?: Database["public"]["Enums"]["booking_status"]
+          timezone: string
+          total_minor?: number | null
+          travel_fee_minor?: number
+          unit_price_minor?: number | null
+          updated_at?: string
+        }
+        Update: {
+          address_line?: string | null
+          booking_type?: Database["public"]["Enums"]["booking_type"]
+          branch_id?: string | null
+          cancelled_by?: Database["public"]["Enums"]["app_role"] | null
+          city_id?: string | null
+          contact_phone?: string
+          created_at?: string
+          currency_code?: string
+          customer_id?: string
+          customer_name?: string
+          customer_note?: string | null
+          delivery_address_line?: string | null
+          delivery_city_id?: string | null
+          delivery_neighborhood?: string | null
+          duration_minutes?: number | null
+          id?: string
+          location_mode?: Database["public"]["Enums"]["booking_location_mode"]
+          neighborhood?: string | null
+          pricing_model?: Database["public"]["Enums"]["pricing_model"]
+          provider_id?: string
+          provider_note?: string | null
+          reference?: string
+          scheduled_end?: string
+          scheduled_start?: string
+          service_amount_minor?: number | null
+          service_id?: string | null
+          service_name?: string
+          status?: Database["public"]["Enums"]["booking_status"]
+          timezone?: string
+          total_minor?: number | null
+          travel_fee_minor?: number
+          unit_price_minor?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "business_locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_delivery_city_id_fkey"
+            columns: ["delivery_city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "provider_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "provider_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_locations: {
         Row: {
           address_line: string | null
@@ -214,6 +405,7 @@ export type Database = {
           iso_code: string
           name: string
           phone_code: string
+          timezone: string
         }
         ComputedFields: never
         Insert: {
@@ -225,6 +417,7 @@ export type Database = {
           iso_code: string
           name: string
           phone_code: string
+          timezone?: string
         }
         Update: {
           created_at?: string
@@ -235,8 +428,55 @@ export type Database = {
           iso_code?: string
           name?: string
           phone_code?: string
+          timezone?: string
         }
         Relationships: []
+      }
+      notifications: {
+        Row: {
+          body: string
+          booking_id: string | null
+          created_at: string
+          id: string
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          booking_id?: string | null
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          booking_id?: string | null
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -697,6 +937,39 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      booking_record: {
+        Args: {
+          p_actor_role: Database["public"]["Enums"]["app_role"]
+          p_body: string
+          p_booking_id: string
+          p_note: string
+          p_notify: string
+          p_status: Database["public"]["Enums"]["booking_status"]
+          p_title: string
+        }
+        Returns: undefined
+      }
+      cancel_booking: {
+        Args: { p_booking_id: string; p_reason?: string }
+        Returns: Database["public"]["Enums"]["booking_status"]
+      }
+      create_booking: {
+        Args: {
+          p_address_line?: string
+          p_branch_id?: string
+          p_city_slug?: string
+          p_contact_phone: string
+          p_delivery_address_line?: string
+          p_delivery_city_slug?: string
+          p_delivery_neighborhood?: string
+          p_location_mode: Database["public"]["Enums"]["booking_location_mode"]
+          p_neighborhood?: string
+          p_note?: string
+          p_scheduled_start: string
+          p_service_id: string
+        }
+        Returns: string
+      }
       create_provider_account: {
         Args: {
           p_address_line?: string
@@ -715,12 +988,39 @@ export type Database = {
         }
         Returns: string
       }
+      customer_accept_quote: {
+        Args: { p_booking_id: string }
+        Returns: Database["public"]["Enums"]["booking_status"]
+      }
+      customer_confirm_completion: {
+        Args: { p_booking_id: string }
+        Returns: Database["public"]["Enums"]["booking_status"]
+      }
+      get_available_slots: {
+        Args: { p_date: string; p_service_id: string }
+        Returns: {
+          slot_start: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      provider_advance_booking: {
+        Args: { p_booking_id: string }
+        Returns: Database["public"]["Enums"]["booking_status"]
+      }
+      provider_respond_booking: {
+        Args: {
+          p_accept: boolean
+          p_booking_id: string
+          p_note?: string
+          p_price_minor?: number
+        }
+        Returns: Database["public"]["Enums"]["booking_status"]
       }
       search_providers: {
         Args: {
@@ -769,6 +1069,19 @@ export type Database = {
     }
     Enums: {
       app_role: "customer" | "provider" | "admin"
+      booking_location_mode: "at_provider" | "at_customer" | "pickup_delivery"
+      booking_status:
+        | "requested"
+        | "quoted"
+        | "confirmed"
+        | "in_progress"
+        | "collected"
+        | "processing"
+        | "out_for_delivery"
+        | "awaiting_confirmation"
+        | "completed"
+        | "declined"
+        | "cancelled"
       booking_type: "instant" | "scheduled" | "pickup_delivery"
       pricing_model: "fixed" | "hourly" | "starting_from" | "quote"
       provider_type: "individual" | "business"
@@ -905,6 +1218,20 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["customer", "provider", "admin"],
+      booking_location_mode: ["at_provider", "at_customer", "pickup_delivery"],
+      booking_status: [
+        "requested",
+        "quoted",
+        "confirmed",
+        "in_progress",
+        "collected",
+        "processing",
+        "out_for_delivery",
+        "awaiting_confirmation",
+        "completed",
+        "declined",
+        "cancelled",
+      ],
       booking_type: ["instant", "scheduled", "pickup_delivery"],
       pricing_model: ["fixed", "hourly", "starting_from", "quote"],
       provider_type: ["individual", "business"],

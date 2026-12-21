@@ -4,6 +4,7 @@ import { BadgeCheck, Building2, Check, Circle, ExternalLink, UserRound } from "l
 
 import { Button } from "@/components/ui/button";
 import { useViewer } from "@/hooks/use-viewer";
+import { providerBookingsQuery } from "@/lib/bookings";
 import { providerAccountQuery, type Viewer } from "@/lib/account";
 import { PROVIDER_SECTIONS } from "@/lib/provider-nav";
 
@@ -96,6 +97,8 @@ function ProviderOverview() {
 function Dashboard({ viewer }: { viewer: Viewer }) {
   const { data: account } = useQuery(providerAccountQuery(viewer.id));
   const provider = viewer.provider;
+  const { data: bookings } = useQuery({ ...providerBookingsQuery(provider?.id ?? ""), enabled: Boolean(provider) });
+  const requests = bookings?.filter((b) => b.status === "requested").length ?? 0;
   if (!provider) return null;
   const isBusiness = provider.provider_type === "business";
   const profileDone = Boolean(account?.tagline && account.bio);
@@ -134,6 +137,19 @@ function Dashboard({ viewer }: { viewer: Viewer }) {
           View public page <ExternalLink className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
+
+      {requests > 0 ? (
+        <Link
+          to="/provider/$section"
+          params={{ section: "bookings" }}
+          className="mt-6 block rounded-3xl bg-brand p-5 text-brand-foreground shadow-card"
+        >
+          <p className="font-display text-xl font-bold">
+            {requests} new booking {requests === 1 ? "request" : "requests"}
+          </p>
+          <p className="text-sm">Tap to accept or decline.</p>
+        </Link>
+      ) : null}
 
       <h2 className="mt-8 text-2xl font-bold">Get ready for customers</h2>
       <ol className="mt-4 grid gap-3">

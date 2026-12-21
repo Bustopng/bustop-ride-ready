@@ -254,3 +254,9 @@ export async function removeBranch(branchId: string) {
   if (error) throw new Error(error.message);
   if (!count) throw new Error("The main branch can't be removed.");
 }
+
+/** Remembers the phone number from a first booking so the customer isn't asked for it again. */
+export async function rememberPhone(userId: string, phone: string) {
+  const { error } = await supabase.from("profiles").update({ phone }).eq("id", userId).is("phone", null);
+  if (error) throw new Error(error.message);
+}

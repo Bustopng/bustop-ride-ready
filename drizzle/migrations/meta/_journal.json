@@ -36,6 +36,20 @@
       "when": 1797864815538,
       "tag": "0004_phase3_services_availability_coverage_matching",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797865397364,
+      "tag": "0005_phase4_bookings",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797865418745,
+      "tag": "0006_bookings_require_owned_provider",
+      "breakpoints": true
     }
   ]
 }

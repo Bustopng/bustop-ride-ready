@@ -3,6 +3,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 
 import { ProviderSettings } from "@/components/account/ProviderSettings";
 import { HoursEditor } from "@/components/provider/HoursEditor";
+import { ProviderBookings } from "@/components/provider/ProviderBookings";
 import { ServiceManager } from "@/components/provider/ServiceManager";
 import { Button } from "@/components/ui/button";
 import { useViewer } from "@/hooks/use-viewer";
@@ -56,7 +57,7 @@ export const Route = createFileRoute("/provider/$section")({
   ),
 });
 
-const LIVE_SECTIONS = ["settings", "services", "calendar"];
+const LIVE_SECTIONS = ["settings", "services", "calendar", "bookings"];
 
 function ProviderSectionPage() {
   const { section: slug } = Route.useParams();
@@ -92,6 +93,7 @@ function ProviderSectionPage() {
     if (!account) {
       return <div className="mx-auto mt-10 h-64 max-w-md animate-pulse rounded-3xl bg-secondary" aria-label="Loading" />;
     }
+    if (slug === "bookings") return <ProviderBookings providerId={account.id} />;
     if (slug === "services") return <ServiceManager account={account} />;
     if (slug === "calendar") return <HoursEditor account={account} />;
     return <ProviderSettings key={`${account.id}-${account.service_location_type}`} account={account} />;

@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+
+import { BookingCard } from "@/components/bookings/BookingCard";
 import { toast } from "sonner";
 
 import { FormError, inputClass } from "@/components/forms/Field";
@@ -7,26 +9,53 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { ProviderAccount } from "@/lib/account";
 import { WEEKDAYS, WEEK_ORDER, type Slot } from "@/lib/hours";
+import { providerBookingsQuery } from "@/lib/bookings";
+import { formatDay } from "@/lib/datetime";
 import { myHoursQuery, saveHours } from "@/lib/provider-catalog";
 
 type Day = { open: boolean; start: string; end: string };
 
 export function HoursEditor({ account }: { account: ProviderAccount }) {
   const { data: slots } = useQuery(myHoursQuery(account.id));
+  const { data: bookings } = useQuery(providerBookingsQuery(account.id));
+  // Agenda: everything accepted and still to do, earliest first, grouped by day.
+  const upcoming = (bookings ?? [])
+    .filter((b) => ["confirmed", "in_progress", "collected", "processing", "out_for_delivery"].includes(b.status))
+    .sort((a, b) => a.scheduled_start.localeCompare(b.scheduled_start));
+  const days = new Map<string, typeof upcoming>();
+  for (const b of upcoming) {
+    const key = formatDay(b.scheduled_start, b.timezone);
+    days.set(key, [...(days.get(key) ?? []), b]);
+  }
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 md:px-8 md:py-10">
       <h1 className="text-3xl font-extrabold md:text-4xl">Calendar</h1>
+      <section className="mt-6" aria-labelledby="agenda-heading">
+        <h2 id="agenda-heading" className="text-xl font-bold">Coming up</h2>
+        {upcoming.length === 0 ? (
+          <p className="mt-2 rounded-2xl bg-surface p-4 text-sm text-muted-foreground">
+            No confirmed bookings yet. Accepted bookings appear here by day.
+          </p>
+        ) : (
+          [...days.entries()].map(([day, list]) => (
+            <div key={day} className="mt-4">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">{day}</h3>
+              <div className="mt-2 grid gap-3">
+                {list.map((b) => <BookingCard key={b.id} booking={b} as="provider" />)}
+              </div>
+            </div>
+          ))
+        )}
+      </section>
+      <h2 className="mt-10 text-xl font-bold">Working hours</h2>
       <p className="mt-1 text-muted-foreground">
-        Set the days and hours you work. Customers see them on your page and can filter by day.
+        Customers can only book appointments inside these hours, and never on top of another booking.
       </p>
       {slots === undefined ? (
         <div className="mt-6 h-64 animate-pulse rounded-3xl bg-secondary" aria-label="Loading hours" />
       ) : (
         <WeekForm key={JSON.stringify(slots)} slots={slots} />
       )}
-      <p className="mt-6 rounded-2xl bg-surface p-4 text-sm text-muted-foreground">
-        Your booking calendar, with appointments by day and week, arrives with online booking.
-      </p>
     </div>
   );
 }

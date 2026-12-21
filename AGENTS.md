@@ -42,4 +42,6 @@ use the editor.
 - Privileged multi-table changes (becoming a provider, later booking transitions and commission) are single database functions or server functions; owners edit their own rows only through column-limited grants so verification, ratings and ownership stay out of reach.
 - Signed-in-only pages go under `src/routes/_authenticated/`; session-aware account reads and writes live in `src/lib/account.ts`.
 - Provider-owned catalogue writes (services, working hours, service areas) live in `src/lib/provider-catalog.ts`; working hours are replaced only through `set_provider_availability`. Why: one place for owner writes, and a week is never left half-saved.
+- Booking state changes happen only through the booking database functions, called from `src/lib/bookings.ts`; no direct table writes and no payment code in that module. Why: every transition is checked, logged and notified in one place.
+- Appointment times are computed and shown in the provider's time zone (`countries.timezone`, helpers in `src/lib/datetime.ts`). Why: both sides must read the same time.
 - Build order follows the plan's six phases; see docs/architecture.md.

@@ -226,7 +226,16 @@ function ProviderPage() {
                               <span>{locationLabels(s.service_location_type).join(" or ")}</span>
                             </p>
                           </div>
-                          <p className="shrink-0 text-right font-display text-base font-bold">{priceLabel(s)}</p>
+                          <div className="flex shrink-0 flex-col items-end gap-2">
+                            <p className="text-right font-display text-base font-bold">{priceLabel(s)}</p>
+                            {p.is_sample ? null : (
+                              <Button asChild size="sm" className="h-9 rounded-full px-4">
+                                <Link to="/book/$serviceId" params={{ serviceId: s.id }} aria-label={`Book ${s.name}`}>
+                                  {s.pricing_model === "quote" ? "Request" : "Book"}
+                                </Link>
+                              </Button>
+                            )}
+                          </div>
                         </li>
                       );
                     })}
@@ -236,20 +245,10 @@ function ProviderPage() {
             )}
           </section>
 
-          <section className="mt-8 grid gap-3 rounded-3xl bg-primary p-5 text-primary-foreground sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-            <div>
-              <h2 className="text-lg font-bold">Online booking opens soon</h2>
-              <p className="mt-1 text-sm text-primary-foreground/75">
-                You'll be able to book and pay {p.display_name} right here on BUSTOP.
-              </p>
-            </div>
-            <Button
-              type="button"
-              onClick={() => void share()}
-              className="h-12 rounded-full bg-brand px-6 text-brand-foreground hover:bg-brand/90"
-            >
-              <Share2 className="size-4" aria-hidden="true" /> Share
-            </Button>
+          <section className="mt-8 rounded-3xl bg-surface p-5 text-sm text-muted-foreground">
+            {p.is_sample
+              ? "This is a sample listing that shows how providers appear on BUSTOP. It can't be booked."
+              : "Choose a service above to book. The provider confirms your request, and no payment is taken on BUSTOP yet."}
           </section>
         </div>
       </div>
