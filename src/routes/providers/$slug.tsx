@@ -1,0 +1,209 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { BadgeCheck, Building2, ChevronLeft, Clock, MapPin, Share2, UserRound, Zap } from "lucide-react";
+import { toast } from "sonner";
+
+import { CustomerShell } from "@/components/layout/CustomerShell";
+import { RouteError, RouteNotFound } from "@/components/layout/RouteStates";
+import { RatingLine } from "@/components/marketplace/ProviderCard";
+import { Button } from "@/components/ui/button";
+import { providerQuery } from "@/lib/marketplace";
+import { durationLabel, formatMoney, priceLabel } from "@/lib/pricing";
+import { locationLabels } from "@/lib/service-location";
+
+export const Route = createFileRoute("/providers/$slug")({
+  loader: async ({ context, params }) => {
+    const p = await context.queryClient.ensureQueryData(providerQuery(params.slug));
+    return { name: p.display_name, tagline: p.tagline, city: p.city.name };
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) return { meta: [{ title: "Provider | BUSTOP" }, { name: "robots", content: "noindex" }] };
+    const title = `${loaderData.name} in ${loaderData.city} | BUSTOP`;
+    const description = loaderData.tagline ?? `See services and prices for ${loaderData.name} on BUSTOP.`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "profile" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
+  component: ProviderPage,
+  errorComponent: RouteError,
+  notFoundComponent: () => (
+    <RouteNotFound title="We couldn't find that provider">
+      They may have changed their name or left BUSTOP.
+    </RouteNotFound>
+  ),
+});
+
+function ProviderPage() {
+  const { slug } = Route.useParams();
+  const { data: p } = useSuspenseQuery(providerQuery(slug));
+  const image = p.cover_url ?? p.category?.image_url;
+  const isBusiness = p.provider_type === "business";
+
+  const groups = new Map<string, typeof p.services>();
+  for (const s of p.services) {
+    const key = s.category.name;
+    groups.set(key, [...(groups.get(key) ?? []), s]);
+  }
+
+  async function share() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `${p.display_name} on BUSTOP`, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied");
+      }
+    } catch {
+      // The visitor closed the share sheet.
+    }
+  }
+
+  return (
+    <CustomerShell>
+      <div className="mx-auto max-w-4xl md:px-4 md:pt-6">
+        <div className="relative aspect-[16/10] overflow-hidden bg-secondary md:aspect-[21/9] md:rounded-[2rem]">
+          {image ? <img src={image} alt="" className="size-full object-cover" fetchPriority="high" /> : null}
+          <Link
+            to="/explore"
+            aria-label="Back to Explore"
+            className="absolute left-4 top-4 flex size-11 items-center justify-center rounded-full bg-background/90 shadow-card"
+          >
+            <ChevronLeft className="size-5" aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => void share()}
+            aria-label="Share this provider"
+            className="absolute right-4 top-4 flex size-11 items-center justify-center rounded-full bg-background/90 shadow-card"
+          >
+            <Share2 className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="px-4 pb-10 pt-5 md:px-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold">
+              {isBusiness ? <Building2 className="size-3.5" aria-hidden="true" /> : <UserRound className="size-3.5" aria-hidden="true" />}
+              {isBusiness ? "Business" : "Independent professional"}
+            </span>
+            {p.is_verified ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-verified/10 px-3 py-1 text-xs font-semibold text-verified">
+                <BadgeCheck className="size-3.5" aria-hidden="true" /> Verified
+              </span>
+            ) : null}
+            {p.accepts_instant ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold">
+                <Zap className="size-3.5" aria-hidden="true" /> Takes same-day requests
+              </span>
+            ) : null}
+            {p.is_sample ? (
+              <span className="rounded-full border px-3 py-1 text-xs font-semibold text-muted-foreground">
+                Sample listing
+              </span>
+            ) : null}
+          </div>
+
+          <h1 className="mt-3 text-3xl font-extrabold md:text-5xl">{p.display_name}</h1>
+          {p.tagline ? <p className="mt-2 text-lg text-muted-foreground">{p.tagline}</p> : null}
+
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <RatingLine avg={Number(p.rating_avg)} count={p.rating_count} />
+            <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+              <MapPin className="size-4" aria-hidden="true" />
+              {p.neighborhood ? `${p.neighborhood}, ` : ""}
+              {p.city.name}
+              {p.city.regions && p.city.regions.name !== p.city.name ? `, ${p.city.regions.name}` : ""}
+            </span>
+          </div>
+
+          <section className="mt-6 rounded-3xl bg-surface p-5">
+            <h2 className="text-lg font-bold">Where the service happens</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {locationLabels(p.service_location_type).map((l) => (
+                <span key={l} className="rounded-full bg-card px-3.5 py-2 text-sm font-semibold shadow-card">
+                  {l}
+                </span>
+              ))}
+            </div>
+            {p.travel_fee_minor !== null && p.service_location_type !== "at_provider" ? (
+              <p className="mt-3 text-sm text-muted-foreground">
+                {p.service_location_type === "pickup_delivery" ? "Pickup and delivery fee" : "Travel fee"} from{" "}
+                <span className="font-semibold text-foreground">
+                  {formatMoney(Number(p.travel_fee_minor), p.currency_code)}
+                </span>
+              </p>
+            ) : null}
+          </section>
+
+          {p.bio ? (
+            <section className="mt-8">
+              <h2 className="text-2xl font-bold">About</h2>
+              <p className="mt-2 max-w-2xl leading-relaxed text-muted-foreground">{p.bio}</p>
+            </section>
+          ) : null}
+
+          <section className="mt-8">
+            <h2 className="text-2xl font-bold">Services and prices</h2>
+            {p.services.length === 0 ? (
+              <p className="mt-2 text-muted-foreground">This provider hasn't listed any services yet.</p>
+            ) : (
+              [...groups.entries()].map(([group, services]) => (
+                <div key={group} className="mt-5">
+                  <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">{group}</h3>
+                  <ul className="mt-2 divide-y rounded-3xl border bg-card shadow-card">
+                    {services.map((s) => {
+                      const duration = durationLabel(s.duration_minutes);
+                      return (
+                        <li key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 p-4">
+                          <div className="min-w-0">
+                            <p className="font-semibold">{s.name}</p>
+                            {s.description ? (
+                              <p className="mt-0.5 text-sm text-muted-foreground">{s.description}</p>
+                            ) : null}
+                            <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                              {duration ? (
+                                <span className="inline-flex items-center gap-1">
+                                  <Clock className="size-3.5" aria-hidden="true" /> {duration}
+                                </span>
+                              ) : null}
+                              <span>{locationLabels(s.service_location_type).join(" or ")}</span>
+                            </p>
+                          </div>
+                          <p className="shrink-0 text-right font-display text-base font-bold">{priceLabel(s)}</p>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))
+            )}
+          </section>
+
+          <section className="mt-8 grid gap-3 rounded-3xl bg-primary p-5 text-primary-foreground sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <div>
+              <h2 className="text-lg font-bold">Online booking opens soon</h2>
+              <p className="mt-1 text-sm text-primary-foreground/75">
+                You'll be able to book and pay {p.display_name} right here on BUSTOP.
+              </p>
+            </div>
+            <Button
+              type="button"
+              onClick={() => void share()}
+              className="h-12 rounded-full bg-brand px-6 text-brand-foreground hover:bg-brand/90"
+            >
+              <Share2 className="size-4" aria-hidden="true" /> Share
+            </Button>
+          </section>
+        </div>
+      </div>
+    </CustomerShell>
+  );
+}

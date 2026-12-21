@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## BUSTOP architecture rules
+
+- Web app first (TanStack Start), mobile-first UI; native iOS/Android packaging comes later, so keep screens app-like and avoid desktop-only patterns.
+- Money is stored as integer minor units with a currency code; format only in `src/lib/pricing.ts`. Why: multi-currency expansion without float errors.
+- Location data hangs off `countries` → `regions` → `cities`; never hardcode Nigeria, NGN or Lagos in logic. Why: international expansion without a rebuild.
+- Categories and their icons/photos are database rows (`service_categories`), never hardcoded lists or per-category pages. Why: admins manage them without code changes.
+- Provider eligibility and ranking live in the `search_providers` database function, called only from `src/lib/marketplace.ts`; UI components never query tables directly. Why: matching stays separate from search presentation and can grow smarter later.
+- Booking logic and payment logic stay in separate modules; sensitive operations (booking transitions, commission, payment verification) run in server functions or database functions, never in the browser.
+- Public tables are read-only to visitors through row-level security; writes arrive with roles in `user_roles` (Phase 2).
+- Build order follows the plan's six phases; see docs/architecture.md.
