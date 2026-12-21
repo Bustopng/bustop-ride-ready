@@ -32,3 +32,16 @@ export function durationLabel(minutes: number | null): string | null {
   if (m === 0) return `${h} hr`;
   return `${h} hr ${m} min`;
 }
+
+/** Turns what a provider types ("5,000" or "3500.50") into minor units; null when it isn't a valid amount. */
+export function parseMoneyInput(input: string): number | null {
+  const raw = input.replace(/[,\s]/g, "");
+  if (!/^\d{1,9}(\.\d{1,2})?$/.test(raw)) return null;
+  const [whole = "0", fraction = ""] = raw.split(".");
+  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+}
+
+export function minorToInput(minor: number | null): string {
+  if (minor === null) return "";
+  return minor % 100 === 0 ? String(minor / 100) : (minor / 100).toFixed(2);
+}

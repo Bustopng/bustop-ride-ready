@@ -137,12 +137,13 @@ export function providerAccountQuery(userId: string) {
         .from("provider_profiles")
         .select(
           `id, slug, display_name, provider_type, tagline, bio, neighborhood, address_line, service_location_type,
-           is_verified, is_active, country_id,
+           is_verified, is_active, country_id, currency_code, travel_fee_minor, min_booking_minor, accepts_instant,
            city:cities(slug, name),
            category:service_categories(slug, name),
            business:businesses(id, legal_name, registration_number, business_email, business_phone, website, team_size),
            branches:business_locations(id, name, neighborhood, address_line, phone, is_primary, is_active, city:cities(slug, name)),
-           services:provider_services(count)`,
+           services:provider_services(count),
+           hours:provider_availability(count)`,
         )
         .eq("owner_user_id", userId)
         .maybeSingle();
@@ -151,6 +152,7 @@ export function providerAccountQuery(userId: string) {
       return {
         ...data,
         serviceCount: data.services[0]?.count ?? 0,
+        hoursCount: data.hours[0]?.count ?? 0,
         branches: [...data.branches].sort(
           (a, b) => Number(b.is_primary) - Number(a.is_primary) || a.name.localeCompare(b.name),
         ),

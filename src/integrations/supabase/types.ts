@@ -296,6 +296,42 @@ export type Database = {
           },
         ]
       }
+      provider_availability: {
+        Row: {
+          created_at: string
+          end_time: string
+          id: string
+          provider_id: string
+          start_time: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_time: string
+          id?: string
+          provider_id: string
+          start_time: string
+          weekday: number
+        }
+        Update: {
+          created_at?: string
+          end_time?: string
+          id?: string
+          provider_id?: string
+          start_time?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_availability_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "provider_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       provider_profiles: {
         Row: {
           accepts_instant: boolean
@@ -537,6 +573,49 @@ export type Database = {
           },
         ]
       }
+      service_areas: {
+        Row: {
+          city_id: string
+          created_at: string
+          id: string
+          neighborhood: string | null
+          provider_id: string
+          travel_fee_minor: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          city_id: string
+          created_at?: string
+          id?: string
+          neighborhood?: string | null
+          provider_id: string
+          travel_fee_minor?: number | null
+        }
+        Update: {
+          city_id?: string
+          created_at?: string
+          id?: string
+          neighborhood?: string | null
+          provider_id?: string
+          travel_fee_minor?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_areas_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_areas_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "provider_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_categories: {
         Row: {
           created_at: string
@@ -647,13 +726,18 @@ export type Database = {
         Args: {
           p_category_slug?: string
           p_city_slug?: string
+          p_instant_only?: boolean
           p_limit?: number
           p_location_type?: string
+          p_max_price_minor?: number
           p_offset?: number
           p_query?: string
           p_sort?: string
+          p_verified_only?: boolean
+          p_weekday?: number
         }
         Returns: {
+          accepts_instant: boolean
           category_image_url: string
           category_name: string
           category_slug: string
@@ -681,6 +765,7 @@ export type Database = {
           total_count: number
         }[]
       }
+      set_provider_availability: { Args: { p_slots: Json }; Returns: number }
     }
     Enums: {
       app_role: "customer" | "provider" | "admin"

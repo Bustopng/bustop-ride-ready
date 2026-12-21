@@ -12,7 +12,16 @@ export function SearchForm({
 }: {
   initial?: string;
   /** Filters to keep when the search runs (city, category, and so on). */
-  filters?: { city?: string | undefined; category?: string | undefined; where?: string | undefined; sort?: string | undefined };
+  filters?: {
+    city?: string | undefined;
+    category?: string | undefined;
+    where?: string | undefined;
+    sort?: string | undefined;
+    day?: number | undefined;
+    max?: number | undefined;
+    verified?: boolean | undefined;
+    instant?: boolean | undefined;
+  };
   className?: string;
 }) {
   const navigate = useNavigate();

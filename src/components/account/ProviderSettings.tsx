@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Field, FormError, inputClass, OptionSelect } from "@/components/forms/Field";
+import { CoverageCard } from "@/components/provider/CoverageCard";
 import { Button } from "@/components/ui/button";
 import {
   addBranch, removeBranch, TEAM_SIZES, updateBusiness, updateProviderProfile, type ProviderAccount,
@@ -39,6 +40,7 @@ export function ProviderSettings({ account }: { account: ProviderAccount }) {
         <p className="mt-1 text-muted-foreground">Keep your public profile and business details up to date.</p>
       </div>
       <ProfileForm account={account} />
+      {account.service_location_type === "at_provider" ? null : <CoverageCard account={account} />}
       {account.business ? <BusinessForm business={account.business} /> : null}
       {account.business ? <Branches account={account} businessId={account.business.id} /> : null}
     </div>

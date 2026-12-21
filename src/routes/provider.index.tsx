@@ -100,11 +100,13 @@ function Dashboard({ viewer }: { viewer: Viewer }) {
   const isBusiness = provider.provider_type === "business";
   const profileDone = Boolean(account?.tagline && account.bio);
   const hasServices = (account?.serviceCount ?? 0) > 0;
+  const hasHours = (account?.hoursCount ?? 0) > 0;
 
   const steps = [
     { done: true, title: "Create your provider account", body: "Done. You can switch between booking and providing with one login." },
-    { done: profileDone, title: "Complete your public profile", body: "Add a one-line description and an About section so customers know what to expect.", to: "settings" },
-    { done: hasServices, title: "Add your services and prices", body: "Opens in the next release. Your listing appears in search once it has at least one service." },
+    { done: profileDone, title: "Complete your public profile", body: "Add a one-line description and an About section so customers know what to expect.", to: "settings", cta: "Open Business Settings" },
+    { done: hasServices, title: "Add your services and prices", body: "Your listing appears in search once it has at least one service. Listing is free.", to: "services", cta: "Open Services" },
+    { done: hasHours, title: "Set your working hours", body: "Tell customers which days and hours you work.", to: "calendar", cta: "Open Calendar" },
     { done: provider.is_verified, title: "Get verified", body: "Verification opens soon. The verified badge only shows once checks are complete." },
   ];
 
@@ -145,7 +147,7 @@ function Dashboard({ viewer }: { viewer: Viewer }) {
               <p className="text-sm text-muted-foreground">{s.body}</p>
               {s.to && !s.done ? (
                 <Link to="/provider/$section" params={{ section: s.to }} className="mt-2 inline-block text-sm font-semibold underline">
-                  Open Business Settings
+                  {s.cta}
                 </Link>
               ) : null}
             </div>

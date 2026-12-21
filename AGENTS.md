@@ -41,4 +41,5 @@ use the editor.
 - Accounts use Lovable Cloud sign-in (email/password + Google via the Lovable broker); one identity holds customer and provider roles. Why: the plan forbids separate accounts.
 - Privileged multi-table changes (becoming a provider, later booking transitions and commission) are single database functions or server functions; owners edit their own rows only through column-limited grants so verification, ratings and ownership stay out of reach.
 - Signed-in-only pages go under `src/routes/_authenticated/`; session-aware account reads and writes live in `src/lib/account.ts`.
+- Provider-owned catalogue writes (services, working hours, service areas) live in `src/lib/provider-catalog.ts`; working hours are replaced only through `set_provider_availability`. Why: one place for owner writes, and a week is never left half-saved.
 - Build order follows the plan's six phases; see docs/architecture.md.

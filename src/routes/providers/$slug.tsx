@@ -7,6 +7,7 @@ import { CustomerShell } from "@/components/layout/CustomerShell";
 import { RouteError, RouteNotFound } from "@/components/layout/RouteStates";
 import { RatingLine } from "@/components/marketplace/ProviderCard";
 import { Button } from "@/components/ui/button";
+import { hoursByDay } from "@/lib/hours";
 import { providerQuery } from "@/lib/marketplace";
 import { durationLabel, formatMoney, priceLabel } from "@/lib/pricing";
 import { locationLabels } from "@/lib/service-location";
@@ -141,7 +142,36 @@ function ProviderPage() {
                 </span>
               </p>
             ) : null}
+            {p.areas.length > 0 && p.service_location_type !== "at_provider" ? (
+              <div className="mt-4">
+                <h3 className="text-sm font-semibold">Areas covered</h3>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {p.areas.map((a) => (
+                    <li key={a.id} className="rounded-full border bg-card px-3 py-1.5 text-sm">
+                      {a.neighborhood ? `${a.neighborhood}, ${a.city.name}` : a.city.name}
+                      {a.travel_fee_minor !== null ? (
+                        <span className="text-muted-foreground"> · {formatMoney(Number(a.travel_fee_minor), p.currency_code)}</span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </section>
+
+          {p.hours.length > 0 ? (
+            <section className="mt-8">
+              <h2 className="text-2xl font-bold">Working hours</h2>
+              <dl className="mt-3 max-w-md divide-y rounded-3xl border bg-card px-4 shadow-card">
+                {hoursByDay(p.hours).map((d) => (
+                  <div key={d.weekday} className="flex justify-between gap-4 py-2.5 text-sm">
+                    <dt className="font-semibold">{d.label}</dt>
+                    <dd className={d.hours ? "" : "text-muted-foreground"}>{d.hours ?? "Closed"}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
 
           {p.bio ? (
             <section className="mt-8">

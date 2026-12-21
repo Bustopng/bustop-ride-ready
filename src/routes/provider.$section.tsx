@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 
 import { ProviderSettings } from "@/components/account/ProviderSettings";
+import { HoursEditor } from "@/components/provider/HoursEditor";
+import { ServiceManager } from "@/components/provider/ServiceManager";
 import { Button } from "@/components/ui/button";
 import { useViewer } from "@/hooks/use-viewer";
 import { providerAccountQuery } from "@/lib/account";
@@ -12,7 +14,7 @@ export const Route = createFileRoute("/provider/$section")({
   loader: async ({ params, context }) => {
     const section = PROVIDER_SECTIONS.find((s) => s.slug === params.section);
     if (!section) throw notFound();
-    if (section.slug === "settings") {
+    if (section.slug === "settings" || section.slug === "services") {
       await Promise.all([
         context.queryClient.ensureQueryData(categoriesQuery),
         context.queryClient.ensureQueryData(citiesQuery),
@@ -54,12 +56,14 @@ export const Route = createFileRoute("/provider/$section")({
   ),
 });
 
+const LIVE_SECTIONS = ["settings", "services", "calendar"];
+
 function ProviderSectionPage() {
   const { section: slug } = Route.useParams();
   const viewer = useViewer();
   const { data: account } = useQuery({
     ...providerAccountQuery(viewer?.id ?? ""),
-    enabled: Boolean(viewer?.provider) && slug === "settings",
+    enabled: Boolean(viewer?.provider) && LIVE_SECTIONS.includes(slug),
   });
   const section = PROVIDER_SECTIONS.find((s) => s.slug === slug);
   if (!section) return null;
@@ -84,11 +88,13 @@ function ProviderSectionPage() {
     );
   }
 
-  if (slug === "settings") {
+  if (LIVE_SECTIONS.includes(slug)) {
     if (!account) {
       return <div className="mx-auto mt-10 h-64 max-w-md animate-pulse rounded-3xl bg-secondary" aria-label="Loading" />;
     }
-    return <ProviderSettings key={account.id} account={account} />;
+    if (slug === "services") return <ServiceManager account={account} />;
+    if (slug === "calendar") return <HoursEditor account={account} />;
+    return <ProviderSettings key={`${account.id}-${account.service_location_type}`} account={account} />;
   }
 
   return (

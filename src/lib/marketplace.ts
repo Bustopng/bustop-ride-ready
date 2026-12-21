@@ -41,7 +41,7 @@ export const citiesQuery = queryOptions({
   queryFn: async () => {
     const { data, error } = await supabase
       .from("cities")
-      .select("id, name, slug, is_featured, sort_order, regions(name)")
+      .select("id, name, slug, is_featured, sort_order, regions(name), countries(currency_code)")
       .order("sort_order")
       .order("name");
     if (error) throw new Error(error.message);
@@ -51,6 +51,7 @@ export const citiesQuery = queryOptions({
       slug: c.slug,
       isFeatured: c.is_featured,
       region: c.regions?.name ?? null,
+      currency: c.countries.currency_code,
     }));
   },
 });
@@ -63,6 +64,12 @@ export type ProviderSearch = {
   sort?: string | undefined;
   page?: number | undefined;
   limit?: number | undefined;
+  /** Weekday the provider must work on: 0 = Sunday … 6 = Saturday. */
+  day?: number | undefined;
+  /** Highest acceptable price, in minor units. */
+  max?: number | undefined;
+  verified?: boolean | undefined;
+  instant?: boolean | undefined;
 };
 
 export function providerSearchQuery(input: ProviderSearch) {
@@ -73,8 +80,12 @@ export function providerSearchQuery(input: ProviderSearch) {
   const sort = isSort(input.sort) ? input.sort : "recommended";
   const limit = input.limit ?? PAGE_SIZE;
   const page = Math.max(1, Math.floor(input.page ?? 1));
+  const day = input.day !== undefined && Number.isInteger(input.day) && input.day >= 0 && input.day <= 6 ? input.day : null;
+  const max = input.max !== undefined && Number.isFinite(input.max) && input.max > 0 ? Math.floor(input.max) : null;
+  const verified = input.verified === true;
+  const instant = input.instant === true;
   return queryOptions({
-    queryKey: ["providers", "search", { q, category, city, where, sort, page, limit }],
+    queryKey: ["providers", "search", { q, category, city, where, sort, page, limit, day, max, verified, instant }],
     queryFn: async () => {
       const args: Database["public"]["Functions"]["search_providers"]["Args"] = {
         p_sort: sort,
@@ -85,6 +96,10 @@ export function providerSearchQuery(input: ProviderSearch) {
       if (category) args.p_category_slug = category;
       if (city) args.p_city_slug = city;
       if (where) args.p_location_type = where;
+      if (day !== null) args.p_weekday = day;
+      if (max !== null) args.p_max_price_minor = max;
+      if (verified) args.p_verified_only = true;
+      if (instant) args.p_instant_only = true;
       const { data, error } = await supabase.rpc("search_providers", args);
       if (error) throw new Error(error.message);
       return { providers: data, total: Number(data[0]?.total_count ?? 0), page, limit };
@@ -105,11 +120,15 @@ export function providerQuery(slug: string) {
            city:cities(name, slug, regions(name)),
            category:service_categories(name, slug, image_url),
            branches:business_locations(id, name, neighborhood, address_line, is_primary, city:cities(name)),
+           hours:provider_availability(weekday, start_time, end_time),
+           areas:service_areas(id, neighborhood, travel_fee_minor, city:cities(name)),
            services:provider_services(id, name, description, pricing_model, price_minor, currency_code,
              duration_minutes, service_location_type, booking_type, sort_order,
              category:service_categories(name, slug))`,
         )
         .eq("slug", slug)
+        .eq("services.is_active", true)
+        .eq("branches.is_active", true)
         .maybeSingle();
       if (error) throw new Error(error.message);
       if (!data) throw notFound();

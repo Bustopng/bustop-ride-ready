@@ -56,3 +56,11 @@ Visitors can read active rows only. No one can write from the app until roles ex
    `provider_subscriptions`. Split settlement must be confirmed with each provider before use.
 6. Operations: `conversations`, `messages`, `notifications`, `reviews`, `favorites`,
    `verification_records`, `reports`, `disputes`, admin dashboard, analytics.
+
+## Marketplace (Phase 3)
+
+- **Services**: providers manage their own `provider_services` rows (column-limited grants plus owner policies). A trigger sets each service's currency from its provider. Hidden services (`is_active = false`) are visible only to the owner and admins.
+- **Working hours**: `provider_availability` holds weekly slots (`weekday` 0 = Sunday). The week is replaced atomically through `set_provider_availability(jsonb)`, which rejects overlaps. Date-specific time off and real slot booking arrive with Phase 4.
+- **Coverage**: `service_areas` lists the cities/neighbourhoods a provider travels to, with an optional per-area travel fee. No rows means "home city only".
+- **Matching** (`search_providers`): a provider matches a city for visit services through their home city or an active branch, and for home-service/pickup services through `service_areas` (or the home city when none are listed). Further filters: weekday, maximum price (minor units), verified-only, same-day. Ranking is unchanged: verified, rating weight, completed bookings.
+- Client modules: `src/lib/provider-catalog.ts` (owner writes), `src/lib/hours.ts` (hours display), `src/lib/marketplace.ts` (search and public reads). Typed prices are converted to minor units only in `src/lib/pricing.ts`.
