@@ -37,5 +37,8 @@ use the editor.
 - Categories and their icons/photos are database rows (`service_categories`), never hardcoded lists or per-category pages. Why: admins manage them without code changes.
 - Provider eligibility and ranking live in the `search_providers` database function, called only from `src/lib/marketplace.ts`; UI components never query tables directly. Why: matching stays separate from search presentation and can grow smarter later.
 - Booking logic and payment logic stay in separate modules; sensitive operations (booking transitions, commission, payment verification) run in server functions or database functions, never in the browser.
-- Public tables are read-only to visitors through row-level security; writes arrive with roles in `user_roles` (Phase 2).
+- Public tables are read-only to visitors through row-level security. Roles live in `user_roles` and are checked with `has_role()`; never on `profiles`.
+- Accounts use Lovable Cloud sign-in (email/password + Google via the Lovable broker); one identity holds customer and provider roles. Why: the plan forbids separate accounts.
+- Privileged multi-table changes (becoming a provider, later booking transitions and commission) are single database functions or server functions; owners edit their own rows only through column-limited grants so verification, ratings and ownership stay out of reach.
+- Signed-in-only pages go under `src/routes/_authenticated/`; session-aware account reads and writes live in `src/lib/account.ts`.
 - Build order follows the plan's six phases; see docs/architecture.md.

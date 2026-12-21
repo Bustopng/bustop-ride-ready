@@ -31,10 +31,22 @@ and can be wrapped for the App Store and Google Play later.
 
 Visitors can read active rows only. No one can write from the app until roles exist.
 
+## Accounts (Phase 2)
+
+- Sign-in: email and password (email confirmation on) and Google. Password reset at `/reset-password`.
+- `profiles`: one per person, created on sign-up; owner-only (admins can read). Phone stored as E.164.
+- `user_roles` + `has_role()`: customer (default), provider, admin. No one can write roles from the app.
+- `create_provider_account(...)`: the only way to become a provider. Creates the listing, and for a
+  business the `businesses` row and main `business_locations` row, and grants the provider role, in
+  one transaction. One provider account per person.
+- Owners edit listings, business details and branches through column-limited access: verification,
+  ratings, ownership and sample flags are not editable by owners.
+- Pages that need sign-in live under `src/routes/_authenticated/`. `/profile` and `/provider` are
+  public pages that adapt to the session.
+- The first admin must be granted by hand in the database; the admin dashboard is Phase 6.
+
 ## Still to come, by phase
 
-2. Accounts: sign-in, `profiles`, `user_roles`, provider and business onboarding, `businesses`,
-   `business_locations`.
 3. Marketplace: provider-managed services, `provider_availability`, `staff_availability`,
    `service_areas`, distance-aware matching, neighbourhoods.
 4. Bookings: `bookings`, `booking_events`, `booking_assignments`, `pickup_delivery_orders`, with
