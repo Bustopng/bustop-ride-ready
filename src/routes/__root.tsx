@@ -13,6 +13,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { arrivedFromRecoveryLink } from "@/lib/recovery";
 
 function NotFoundComponent() {
   return (
@@ -128,6 +130,25 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  // A password-reset email always lands on the page that sets the new password.
+  useEffect(() => {
+    if (arrivedFromRecoveryLink && window.location.pathname !== "/reset-password") {
+      void router.navigate({ to: "/reset-password", replace: true });
+    }
+  }, [router]);
+
+  // The one place that reacts to signing in and out.
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      void router.invalidate();
+      if (event === "SIGNED_OUT") queryClient.setQueryData(["viewer"], null);
+      else void queryClient.invalidateQueries();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

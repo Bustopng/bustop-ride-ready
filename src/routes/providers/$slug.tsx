@@ -150,6 +150,25 @@ function ProviderPage() {
             </section>
           ) : null}
 
+          {p.branches.length > 0 ? (
+            <section className="mt-8">
+              <h2 className="text-2xl font-bold">{p.branches.length === 1 ? "Location" : "Branches"}</h2>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {p.branches.map((b) => (
+                  <li key={b.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl border bg-card p-4">
+                    <MapPin className="mt-0.5 size-5 text-muted-foreground" aria-hidden="true" />
+                    <div>
+                      <p className="font-semibold">{b.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {[b.address_line, b.neighborhood, b.city.name].filter(Boolean).join(", ")}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           <section className="mt-8">
             <h2 className="text-2xl font-bold">Services and prices</h2>
             {p.services.length === 0 ? (

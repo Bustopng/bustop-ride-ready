@@ -1,11 +1,23 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 
+import { ProviderSettings } from "@/components/account/ProviderSettings";
+import { Button } from "@/components/ui/button";
+import { useViewer } from "@/hooks/use-viewer";
+import { providerAccountQuery } from "@/lib/account";
+import { categoriesQuery, citiesQuery } from "@/lib/marketplace";
 import { PROVIDER_SECTIONS } from "@/lib/provider-nav";
 
 export const Route = createFileRoute("/provider/$section")({
-  loader: ({ params }) => {
+  loader: async ({ params, context }) => {
     const section = PROVIDER_SECTIONS.find((s) => s.slug === params.section);
     if (!section) throw notFound();
+    if (section.slug === "settings") {
+      await Promise.all([
+        context.queryClient.ensureQueryData(categoriesQuery),
+        context.queryClient.ensureQueryData(citiesQuery),
+      ]);
+    }
     return { label: section.label, summary: section.summary };
   },
   head: ({ loaderData }) => {
@@ -44,8 +56,41 @@ export const Route = createFileRoute("/provider/$section")({
 
 function ProviderSectionPage() {
   const { section: slug } = Route.useParams();
+  const viewer = useViewer();
+  const { data: account } = useQuery({
+    ...providerAccountQuery(viewer?.id ?? ""),
+    enabled: Boolean(viewer?.provider) && slug === "settings",
+  });
   const section = PROVIDER_SECTIONS.find((s) => s.slug === slug);
   if (!section) return null;
+
+  if (viewer === undefined) {
+    return <div className="mx-auto mt-10 h-64 max-w-md animate-pulse rounded-3xl bg-secondary" aria-label="Loading" />;
+  }
+
+  // Provider tools are for people with a provider account.
+  if (!viewer?.provider) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center px-4 py-16 text-center md:py-28">
+        <div className="flex size-16 items-center justify-center rounded-3xl bg-brand-soft">
+          <section.icon className="size-7" aria-hidden="true" />
+        </div>
+        <h1 className="mt-6 text-3xl font-extrabold">{section.label}</h1>
+        <p className="mt-2 text-muted-foreground">{section.summary}</p>
+        <Button asChild className="mt-6 h-12 rounded-full px-6">
+          <Link to="/become-a-provider">Create your provider account</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  if (slug === "settings") {
+    if (!account) {
+      return <div className="mx-auto mt-10 h-64 max-w-md animate-pulse rounded-3xl bg-secondary" aria-label="Loading" />;
+    }
+    return <ProviderSettings key={account.id} account={account} />;
+  }
+
   return (
     <div className="mx-auto flex max-w-md flex-col items-center px-4 py-16 text-center md:py-28">
       <div className="flex size-16 items-center justify-center rounded-3xl bg-brand-soft">
@@ -53,9 +98,7 @@ function ProviderSectionPage() {
       </div>
       <h1 className="mt-6 text-3xl font-extrabold">{section.label}</h1>
       <p className="mt-2 text-muted-foreground">{section.summary}</p>
-      <p className="mt-6 rounded-full bg-secondary px-4 py-2 text-sm font-semibold">
-        Available when provider sign-up opens
-      </p>
+      <p className="mt-6 rounded-full bg-secondary px-4 py-2 text-sm font-semibold">Coming in a later release</p>
     </div>
   );
 }

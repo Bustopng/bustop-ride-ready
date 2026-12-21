@@ -8,6 +8,20 @@
       "when": 1797863024750,
       "tag": "0000_phase1_marketplace_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797863852982,
+      "tag": "0001_phase2_accounts_roles_onboarding",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797864157577,
+      "tag": "0002_provider_profile_text_limits",
+      "breakpoints": true
     }
   ]
 }

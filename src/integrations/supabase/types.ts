@@ -14,6 +14,138 @@ export type Database = {
   }
   public: {
     Tables: {
+      business_locations: {
+        Row: {
+          address_line: string | null
+          business_id: string
+          city_id: string
+          country_id: string
+          created_at: string
+          id: string
+          is_active: boolean
+          is_primary: boolean
+          latitude: number | null
+          longitude: number | null
+          name: string
+          neighborhood: string | null
+          phone: string | null
+          provider_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address_line?: string | null
+          business_id: string
+          city_id: string
+          country_id: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_primary?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          name: string
+          neighborhood?: string | null
+          phone?: string | null
+          provider_id: string
+          updated_at?: string
+        }
+        Update: {
+          address_line?: string | null
+          business_id?: string
+          city_id?: string
+          country_id?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_primary?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          name?: string
+          neighborhood?: string | null
+          phone?: string | null
+          provider_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_locations_business_id_provider_id_fkey"
+            columns: ["business_id", "provider_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id", "provider_id"]
+          },
+          {
+            foreignKeyName: "business_locations_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_locations_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_locations_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "provider_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      businesses: {
+        Row: {
+          business_email: string | null
+          business_phone: string | null
+          created_at: string
+          id: string
+          legal_name: string
+          provider_id: string
+          registration_number: string | null
+          team_size: string | null
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          business_email?: string | null
+          business_phone?: string | null
+          created_at?: string
+          id?: string
+          legal_name: string
+          provider_id: string
+          registration_number?: string | null
+          team_size?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          business_email?: string | null
+          business_phone?: string | null
+          created_at?: string
+          id?: string
+          legal_name?: string
+          provider_id?: string
+          registration_number?: string | null
+          team_size?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "businesses_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: true
+            referencedRelation: "provider_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cities: {
         Row: {
           country_id: string
@@ -105,6 +237,64 @@ export type Database = {
           phone_code?: string
         }
         Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          city_id: string | null
+          country_id: string | null
+          created_at: string
+          full_name: string
+          id: string
+          neighborhood: string | null
+          phone: string | null
+          phone_verified_at: string | null
+          preferred_language: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          city_id?: string | null
+          country_id?: string | null
+          created_at?: string
+          full_name?: string
+          id: string
+          neighborhood?: string | null
+          phone?: string | null
+          phone_verified_at?: string | null
+          preferred_language?: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          city_id?: string | null
+          country_id?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          neighborhood?: string | null
+          phone?: string | null
+          phone_verified_at?: string | null
+          preferred_language?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       provider_profiles: {
         Row: {
@@ -394,11 +584,58 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      create_provider_account: {
+        Args: {
+          p_address_line?: string
+          p_bio?: string
+          p_business_phone?: string
+          p_category_slug: string
+          p_city_slug: string
+          p_display_name: string
+          p_legal_name?: string
+          p_neighborhood?: string
+          p_provider_type: Database["public"]["Enums"]["provider_type"]
+          p_registration_number?: string
+          p_service_location_type: Database["public"]["Enums"]["service_location_type"]
+          p_tagline?: string
+          p_team_size?: string
+        }
+        Returns: string
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       search_providers: {
         Args: {
           p_category_slug?: string
@@ -439,6 +676,7 @@ export type Database = {
       }
     }
     Enums: {
+      app_role: "customer" | "provider" | "admin"
       booking_type: "instant" | "scheduled" | "pickup_delivery"
       pricing_model: "fixed" | "hourly" | "starting_from" | "quote"
       provider_type: "individual" | "business"
@@ -574,6 +812,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["customer", "provider", "admin"],
       booking_type: ["instant", "scheduled", "pickup_delivery"],
       pricing_model: ["fixed", "hourly", "starting_from", "quote"],
       provider_type: ["individual", "business"],

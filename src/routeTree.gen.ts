@@ -10,11 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BookingsRouteImport } from './routes/bookings'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProviderRouteImport } from './routes/provider'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedBecomeAProviderRouteImport } from './routes/_authenticated/become-a-provider'
 import { Route as CategoriesIndexRouteImport } from './routes/categories/index'
 import { Route as CategoriesSlugRouteImport } from './routes/categories/$slug'
 import { Route as ProviderIndexRouteImport } from './routes/provider.index'
@@ -24,6 +28,15 @@ import { Route as ProvidersSlugRouteImport } from './routes/providers/$slug'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookingsRoute = BookingsRouteImport.update({
@@ -51,6 +64,17 @@ const ProviderRoute = ProviderRouteImport.update({
   path: '/provider',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedBecomeAProviderRoute =
+  AuthenticatedBecomeAProviderRouteImport.update({
+    id: '/become-a-provider',
+    path: '/become-a-provider',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const CategoriesIndexRoute = CategoriesIndexRouteImport.update({
   id: '/categories/',
   path: '/categories/',
@@ -79,11 +103,14 @@ const ProvidersSlugRoute = ProvidersSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/bookings': typeof BookingsRoute
   '/explore': typeof ExploreRoute
   '/messages': typeof MessagesRoute
   '/profile': typeof ProfileRoute
   '/provider': typeof ProviderRouteWithChildren
+  '/reset-password': typeof ResetPasswordRoute
+  '/become-a-provider': typeof AuthenticatedBecomeAProviderRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/provider/$section': typeof ProviderSectionRoute
   '/providers/$slug': typeof ProvidersSlugRoute
@@ -92,10 +119,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/bookings': typeof BookingsRoute
   '/explore': typeof ExploreRoute
   '/messages': typeof MessagesRoute
   '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/become-a-provider': typeof AuthenticatedBecomeAProviderRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/provider/$section': typeof ProviderSectionRoute
   '/providers/$slug': typeof ProvidersSlugRoute
@@ -105,11 +135,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
   '/bookings': typeof BookingsRoute
   '/explore': typeof ExploreRoute
   '/messages': typeof MessagesRoute
   '/profile': typeof ProfileRoute
   '/provider': typeof ProviderRouteWithChildren
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/become-a-provider': typeof AuthenticatedBecomeAProviderRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/provider/$section': typeof ProviderSectionRoute
   '/providers/$slug': typeof ProvidersSlugRoute
@@ -120,11 +154,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/bookings'
     | '/explore'
     | '/messages'
     | '/profile'
     | '/provider'
+    | '/reset-password'
+    | '/become-a-provider'
     | '/categories/$slug'
     | '/provider/$section'
     | '/providers/$slug'
@@ -133,10 +170,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/bookings'
     | '/explore'
     | '/messages'
     | '/profile'
+    | '/reset-password'
+    | '/become-a-provider'
     | '/categories/$slug'
     | '/provider/$section'
     | '/providers/$slug'
@@ -145,11 +185,15 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
+    | '/auth'
     | '/bookings'
     | '/explore'
     | '/messages'
     | '/profile'
     | '/provider'
+    | '/reset-password'
+    | '/_authenticated/become-a-provider'
     | '/categories/$slug'
     | '/provider/$section'
     | '/providers/$slug'
@@ -159,11 +203,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   BookingsRoute: typeof BookingsRoute
   ExploreRoute: typeof ExploreRoute
   MessagesRoute: typeof MessagesRoute
   ProfileRoute: typeof ProfileRoute
   ProviderRoute: typeof ProviderRouteWithChildren
+  ResetPasswordRoute: typeof ResetPasswordRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
   ProvidersSlugRoute: typeof ProvidersSlugRoute
   CategoriesIndexRoute: typeof CategoriesIndexRoute
@@ -176,6 +223,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bookings': {
@@ -212,6 +273,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/provider'
       preLoaderRoute: typeof ProviderRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/become-a-provider': {
+      id: '/_authenticated/become-a-provider'
+      path: '/become-a-provider'
+      fullPath: '/become-a-provider'
+      preLoaderRoute: typeof AuthenticatedBecomeAProviderRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/categories/': {
       id: '/categories/'
@@ -251,6 +326,17 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBecomeAProviderRoute: typeof AuthenticatedBecomeAProviderRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBecomeAProviderRoute: AuthenticatedBecomeAProviderRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 interface ProviderRouteChildren {
   ProviderSectionRoute: typeof ProviderSectionRoute
   ProviderIndexRoute: typeof ProviderIndexRoute
@@ -267,11 +353,14 @@ const ProviderRouteWithChildren = ProviderRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
   BookingsRoute: BookingsRoute,
   ExploreRoute: ExploreRoute,
   MessagesRoute: MessagesRoute,
   ProfileRoute: ProfileRoute,
   ProviderRoute: ProviderRouteWithChildren,
+  ResetPasswordRoute: ResetPasswordRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
   ProvidersSlugRoute: ProvidersSlugRoute,
   CategoriesIndexRoute: CategoriesIndexRoute,

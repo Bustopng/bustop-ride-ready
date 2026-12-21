@@ -3,6 +3,7 @@ import { CalendarCheck, Compass, Home, MessageCircle, UserRound } from "lucide-r
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/Logo";
+import { useViewer } from "@/hooks/use-viewer";
 
 const tabs = [
   { to: "/", label: "Home", icon: Home, exact: true },
@@ -11,6 +12,39 @@ const tabs = [
   { to: "/messages", label: "Messages", icon: MessageCircle, exact: false },
   { to: "/profile", label: "Profile", icon: UserRound, exact: false },
 ] as const;
+
+const headerButton =
+  "rounded-full border px-4 py-2 text-sm font-semibold transition-colors hover:bg-accent";
+
+// Follows the session: Sign in when signed out, the provider space or account when signed in.
+function AccountControl() {
+  const viewer = useViewer();
+  if (viewer === undefined) return <span className="h-9 w-20" aria-hidden="true" />;
+  if (viewer === null) {
+    return (
+      <Link to="/auth" className={`${headerButton} border-primary bg-primary text-primary-foreground hover:bg-primary/90`}>
+        Sign in
+      </Link>
+    );
+  }
+  if (viewer.provider) {
+    return (
+      <Link to="/provider" className={headerButton}>
+        Provider space
+      </Link>
+    );
+  }
+  const initial = (viewer.fullName || viewer.email).trim().charAt(0).toUpperCase() || "B";
+  return (
+    <Link
+      to="/profile"
+      aria-label="Your account"
+      className="flex size-10 items-center justify-center rounded-full bg-brand font-display font-bold text-brand-foreground"
+    >
+      {initial}
+    </Link>
+  );
+}
 
 export function CustomerShell({ children }: { children: ReactNode }) {
   return (
@@ -33,12 +67,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <Link
-            to="/provider"
-            className="rounded-full border px-4 py-2 text-sm font-semibold transition-colors hover:bg-accent"
-          >
-            For providers
-          </Link>
+          <AccountControl />
         </div>
       </header>
 

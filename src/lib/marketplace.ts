@@ -104,6 +104,7 @@ export function providerQuery(slug: string) {
            is_verified, is_sample, rating_avg, rating_count, completed_bookings,
            city:cities(name, slug, regions(name)),
            category:service_categories(name, slug, image_url),
+           branches:business_locations(id, name, neighborhood, address_line, is_primary, city:cities(name)),
            services:provider_services(id, name, description, pricing_model, price_minor, currency_code,
              duration_minutes, service_location_type, booking_type, sort_order,
              category:service_categories(name, slug))`,
@@ -114,6 +115,9 @@ export function providerQuery(slug: string) {
       if (!data) throw notFound();
       return {
         ...data,
+        branches: [...data.branches].sort(
+          (a, b) => Number(b.is_primary) - Number(a.is_primary) || a.name.localeCompare(b.name),
+        ),
         services: [...data.services].sort(
           (a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name),
         ),
