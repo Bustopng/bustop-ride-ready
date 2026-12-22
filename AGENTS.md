@@ -46,3 +46,4 @@ use the editor.
 - Appointment times are computed and shown in the provider's time zone (`countries.timezone`, helpers in `src/lib/datetime.ts`). Why: both sides must read the same time.
 - Build order follows the plan's six phases; see docs/architecture.md.
 - Private booking chat reads and writes live in `src/lib/chat.ts`, with participant-only RLS on `booking_messages`; only recipients may set read receipts. Why: customers and provider owners must never read another booking's messages.
+- App emails use Lovable managed sending through `src/lib/email-templates/send-email.ts`; register templates in its sibling registry and never create email queues or arbitrary-recipient public send endpoints. Why: managed delivery enforces retries and suppression while sending stays server-only.
