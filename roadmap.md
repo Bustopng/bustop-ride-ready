@@ -11,5 +11,5 @@ Implementation outline: docs/phase5.md. No Phase 5 payment feature is live yet.
 
 ## Further verification and later-phase work
 - Google sign-in and delivery of account confirmation/password-reset emails still need end-to-end checks.
-- Add Kinging Oasis Elite (spa and cleaning): verified by Joseph; address 22 Moshood Opere, Lagbasa, Ajah, Lagos. Owner email timidiekiyor0@gmail.com is not signed up yet. Verified draft saved (provider 64a1cf41-a03f-409c-a6af-24f9cd604f78), hidden and unbookable. Await owner signup and the open service locations/prices answers before publishing.
+- Add Kinging Oasis Elite (spa and cleaning): verified by Joseph; address 22 Moshood Opere, Lagbasa, Ajah, Lagos. Owner email timidiekiyor0@gmail.com is not signed up yet. Verified draft saved (provider 64a1cf41-a03f-409c-a6af-24f9cd604f78), hidden and unbookable. Both spa and cleaning are offered at the business address and at customers’ homes. Await owner signup and the open pricing answer before publishing.
 - The latest walkthrough covered scheduled bookings. Quote-based and pickup/delivery flows were not rechecked in this pass.
