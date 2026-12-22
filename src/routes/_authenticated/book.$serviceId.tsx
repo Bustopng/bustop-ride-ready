@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, isNotFound, Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, Clock, Zap } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Field, FormError, inputClass, OptionSelect } from "@/components/forms/Field";
+import { attributeBooking, lastAdClick, recordAdEvent } from "@/lib/ad-tracking";
 import { CustomerShell } from "@/components/layout/CustomerShell";
 import { Button } from "@/components/ui/button";
 import { useViewer } from "@/hooks/use-viewer";

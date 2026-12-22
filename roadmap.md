@@ -14,7 +14,13 @@ Implementation outline: docs/phase5.md. No Phase 5 payment feature is live yet.
 - Add Kinging Oasis Elite (spa and cleaning): verified by Joseph; address 22 Moshood Opere, Lagbasa, Ajah, Lagos. Verified draft saved (provider 64a1cf41-a03f-409c-a6af-24f9cd604f78), hidden and unbookable. Both spa and cleaning are offered at the business address and at customers’ homes. Joseph wants the owner emailed to add prices. No account matches timidiekiyor0@gmail.com as of the latest account check; recheck signup, then attach the confirmed owner. Pricing-request email template prepared; notify.bustop.ng is awaiting DNS verification. Send the request after verification. No email sent yet.
 - The latest walkthrough covered scheduled bookings. Quote-based and pickup/delivery flows were not rechecked in this pass.
 
-## Advertising platform (one complete build, no phased approvals) — in progress
-- Joseph confirmed the 15-point instruction is the whole specification. Build all of it: ad data and access rules; business and external advertiser accounts; featured cards, sponsored sections, banners, sponsored offers, sponsored search; advertiser dashboard and campaign creation; admin-set pricing; bank-transfer payment confirmed by an administrator (online payment stays unverified); admin ad management; impression/click/engagement tracking; booking attribution; revenue reports; phone and desktop layouts; tests and a final report.
-- First administrator: support@bustop.ng. Give it the admin role once that account exists (check auth.users); it cannot be granted before signup.
-- Bank account details for transfers are not known: the administrator enters them in the ad settings.
+## Advertising platform (one complete build) — built, NOT yet tested end to end
+Built: ad data, access rules and checked database steps (migration 0013); private ad-picture storage; `src/lib/ads.ts`, `src/lib/ad-tracking.ts`; ad slots on home, category and search pages; `/advertise`, `/ads`, `/ads/new`, `/ads/$campaignId`, `/admin/ads`; booking attribution on the booking form.
+Still to do (work was paused at Joseph's request before testing):
+- Confirm the build is clean, then test every workflow in the browser with temporary accounts: register business and outside advertisers, set prices as admin, create/edit/cancel a campaign, approve/send back, mark as paid, see the ad on home/category/search, views and taps counted, booking credited, pause/resume/stop, suspend advertiser, revenue report, picture upload and `/api/public/ad-image`, phone and desktop layouts. Remove test data afterwards.
+- Test permissions: outsiders cannot read other advertisers' campaigns, payments or raw tracking; non-admins cannot call admin steps.
+- Run the security scan and code review; add a repeatable permission check beside `src/test/*-access.browser.py`.
+- Give support@bustop.ng the admin role once that account exists and its email is confirmed (no account as of 22 Dec 2026).
+- Administrator must enter ad prices and bank-transfer details in /admin/ads → Prices and settings; all ad types start off sale.
+- Online ad payment is not connected (no gateway verified); bank transfer confirmed by an administrator is the only route. No refund flow.
+- Final report to Joseph once testing passes.
