@@ -223,12 +223,12 @@ export function CampaignForm({
 
       <section className="grid gap-4 rounded-3xl border bg-card p-5 shadow-card">
         <h2 className="text-xl font-bold">When it runs</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="First day" htmlFor="ad-start">
-            <input id="ad-start" type="date" min={todayIso()} value={start} onChange={(e) => setStart(e.target.value)} className={inputClass} />
+            <input id="ad-start" type="date" min={todayIso()} value={start} onChange={(e) => setStart(e.target.value)} className={cn(inputClass, "min-w-0")} />
           </Field>
           <Field label="Last day" htmlFor="ad-end" hint={price ? `${price.min_days} to ${price.max_days} days.` : undefined}>
-            <input id="ad-end" type="date" min={start || todayIso()} value={end} onChange={(e) => setEnd(e.target.value)} className={inputClass} />
+            <input id="ad-end" type="date" min={start || todayIso()} value={end} onChange={(e) => setEnd(e.target.value)} className={cn(inputClass, "min-w-0")} />
           </Field>
         </div>
         <div className="flex items-center justify-between gap-4 rounded-2xl bg-surface px-4 py-3" data-testid="ad-cost">

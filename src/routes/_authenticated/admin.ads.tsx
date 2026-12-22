@@ -367,12 +367,19 @@ function PriceRow({ price }: { price: AdPrice }) {
   });
   function onSave() {
     const minor = amount.trim() ? parseMoneyInput(amount) : null;
-    if (amount.trim() && (minor === null || minor <= 0)) return toast.error("Enter a price above zero.");
-    if (enabled && minor === null) return toast.error("Set a price before putting this ad type on sale.");
     const minDays = Number(min);
     const maxDays = Number(max);
+    if (amount.trim() && (minor === null || minor <= 0)) {
+      toast.error("Enter a price above zero.");
+      return;
+    }
+    if (enabled && minor === null) {
+      toast.error("Set a price before putting this ad type on sale.");
+      return;
+    }
     if (!Number.isInteger(minDays) || !Number.isInteger(maxDays) || minDays < 1 || maxDays < minDays || maxDays > 365) {
-      return toast.error("Enter a shortest and longest run between 1 and 365 days.");
+      toast.error("Enter a shortest and longest run between 1 and 365 days.");
+      return;
     }
     save.mutate({ placement: price.placement, pricePerDayMinor: minor, minDays, maxDays, enabled });
   }
@@ -439,7 +446,10 @@ function SettingsForm({ initial }: { initial: { manual_payment_enabled: boolean;
         disabled={save.isPending}
         onClick={() => {
           const days = Number(windowDays);
-          if (!Number.isInteger(days) || days < 1 || days > 30) return toast.error("Choose between 1 and 30 days.");
+          if (!Number.isInteger(days) || days < 1 || days > 30) {
+            toast.error("Choose between 1 and 30 days.");
+            return;
+          }
           save.mutate({ manualPayment: manual, instructions, windowDays: days });
         }}
       >

@@ -58,9 +58,10 @@ export function lastAdClick(providerSlug: string, now = Date.now()): string | nu
 
 /** Asks the database to link a new booking to the ad that led to it; the database decides whether it counts. */
 export async function attributeBooking(bookingId: string): Promise<void> {
-  const session = adSessionId();
+  // Without a browser id the database can still match a tap made while signed in.
+  const session = adSessionId() ?? "";
   try {
-    await supabase.rpc("attribute_booking_to_ad", session ? { p_booking_id: bookingId, p_session_id: session } : { p_booking_id: bookingId });
+    await supabase.rpc("attribute_booking_to_ad", { p_booking_id: bookingId, p_session_id: session });
   } catch {
     // The booking is already made; attribution is best effort.
   }
