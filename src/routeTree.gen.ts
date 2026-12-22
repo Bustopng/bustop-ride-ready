@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AdvertiseRouteImport } from './routes/advertise'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BookingsRouteImport } from './routes/bookings'
 import { Route as ExploreRouteImport } from './routes/explore'
@@ -24,10 +25,15 @@ import { Route as CategoriesSlugRouteImport } from './routes/categories/$slug'
 import { Route as ProviderIndexRouteImport } from './routes/provider.index'
 import { Route as ProviderSectionRouteImport } from './routes/provider.$section'
 import { Route as ProvidersSlugRouteImport } from './routes/providers/$slug'
+import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
+import { Route as AuthenticatedAdsIndexRouteImport } from './routes/_authenticated/ads.index'
+import { Route as AuthenticatedAdsCampaignIdRouteImport } from './routes/_authenticated/ads.$campaignId'
+import { Route as AuthenticatedAdsNewRouteImport } from './routes/_authenticated/ads.new'
 import { Route as AuthenticatedBookServiceIdRouteImport } from './routes/_authenticated/book.$serviceId'
 import { Route as AuthenticatedBookingsBookingIdRouteImport } from './routes/_authenticated/bookings.$bookingId'
 import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authenticated/messages.index'
 import { Route as AuthenticatedMessagesBookingIdRouteImport } from './routes/_authenticated/messages.$bookingId'
+import { Route as ApiPublicAdImageCampaignIdRouteImport } from './routes/api/public/ad-image.$campaignId'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -39,6 +45,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdvertiseRoute = AdvertiseRouteImport.update({
+  id: '/advertise',
+  path: '/advertise',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -108,6 +119,27 @@ const ProvidersSlugRoute = ProvidersSlugRouteImport.update({
   path: '/providers/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminAdsRoute = AuthenticatedAdminAdsRouteImport.update({
+  id: '/admin/ads',
+  path: '/admin/ads',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdsIndexRoute = AuthenticatedAdsIndexRouteImport.update({
+  id: '/ads/',
+  path: '/ads/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdsCampaignIdRoute =
+  AuthenticatedAdsCampaignIdRouteImport.update({
+    id: '/ads/$campaignId',
+    path: '/ads/$campaignId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdsNewRoute = AuthenticatedAdsNewRouteImport.update({
+  id: '/ads/new',
+  path: '/ads/new',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBookServiceIdRoute =
   AuthenticatedBookServiceIdRouteImport.update({
     id: '/book/$serviceId',
@@ -132,6 +164,12 @@ const AuthenticatedMessagesBookingIdRoute =
     path: '/messages/$bookingId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicAdImageCampaignIdRoute =
+  ApiPublicAdImageCampaignIdRouteImport.update({
+    id: '/api/public/ad-image/$campaignId',
+    path: '/api/public/ad-image/$campaignId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -151,6 +189,7 @@ const LovableEmailTransactionalPreviewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/advertise': typeof AdvertiseRoute
   '/auth': typeof AuthRoute
   '/bookings': typeof BookingsRoute
   '/explore': typeof ExploreRoute
@@ -164,16 +203,22 @@ export interface FileRoutesByFullPath {
   '/providers/$slug': typeof ProvidersSlugRoute
   '/categories/': typeof CategoriesIndexRoute
   '/provider/': typeof ProviderIndexRoute
+  '/admin/ads': typeof AuthenticatedAdminAdsRoute
+  '/ads/$campaignId': typeof AuthenticatedAdsCampaignIdRoute
+  '/ads/new': typeof AuthenticatedAdsNewRoute
   '/book/$serviceId': typeof AuthenticatedBookServiceIdRoute
   '/bookings/$bookingId': typeof AuthenticatedBookingsBookingIdRoute
   '/messages/$bookingId': typeof AuthenticatedMessagesBookingIdRoute
+  '/ads/': typeof AuthenticatedAdsIndexRoute
   '/messages/': typeof AuthenticatedMessagesIndexRoute
+  '/api/public/ad-image/$campaignId': typeof ApiPublicAdImageCampaignIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/advertise': typeof AdvertiseRoute
   '/auth': typeof AuthRoute
   '/bookings': typeof BookingsRoute
   '/explore': typeof ExploreRoute
@@ -186,10 +231,15 @@ export interface FileRoutesByTo {
   '/providers/$slug': typeof ProvidersSlugRoute
   '/categories': typeof CategoriesIndexRoute
   '/provider': typeof ProviderIndexRoute
+  '/admin/ads': typeof AuthenticatedAdminAdsRoute
+  '/ads/$campaignId': typeof AuthenticatedAdsCampaignIdRoute
+  '/ads/new': typeof AuthenticatedAdsNewRoute
   '/book/$serviceId': typeof AuthenticatedBookServiceIdRoute
   '/bookings/$bookingId': typeof AuthenticatedBookingsBookingIdRoute
   '/messages/$bookingId': typeof AuthenticatedMessagesBookingIdRoute
+  '/ads': typeof AuthenticatedAdsIndexRoute
   '/messages': typeof AuthenticatedMessagesIndexRoute
+  '/api/public/ad-image/$campaignId': typeof ApiPublicAdImageCampaignIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -198,6 +248,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/advertise': typeof AdvertiseRoute
   '/auth': typeof AuthRoute
   '/bookings': typeof BookingsRoute
   '/explore': typeof ExploreRoute
@@ -211,10 +262,15 @@ export interface FileRoutesById {
   '/providers/$slug': typeof ProvidersSlugRoute
   '/categories/': typeof CategoriesIndexRoute
   '/provider/': typeof ProviderIndexRoute
+  '/_authenticated/admin/ads': typeof AuthenticatedAdminAdsRoute
+  '/_authenticated/ads/$campaignId': typeof AuthenticatedAdsCampaignIdRoute
+  '/_authenticated/ads/new': typeof AuthenticatedAdsNewRoute
   '/_authenticated/book/$serviceId': typeof AuthenticatedBookServiceIdRoute
   '/_authenticated/bookings/$bookingId': typeof AuthenticatedBookingsBookingIdRoute
   '/_authenticated/messages/$bookingId': typeof AuthenticatedMessagesBookingIdRoute
+  '/_authenticated/ads/': typeof AuthenticatedAdsIndexRoute
   '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
+  '/api/public/ad-image/$campaignId': typeof ApiPublicAdImageCampaignIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -223,6 +279,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/advertise'
     | '/auth'
     | '/bookings'
     | '/explore'
@@ -236,16 +293,22 @@ export interface FileRouteTypes {
     | '/providers/$slug'
     | '/categories/'
     | '/provider/'
+    | '/admin/ads'
+    | '/ads/$campaignId'
+    | '/ads/new'
     | '/book/$serviceId'
     | '/bookings/$bookingId'
     | '/messages/$bookingId'
+    | '/ads/'
     | '/messages/'
+    | '/api/public/ad-image/$campaignId'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/advertise'
     | '/auth'
     | '/bookings'
     | '/explore'
@@ -258,10 +321,15 @@ export interface FileRouteTypes {
     | '/providers/$slug'
     | '/categories'
     | '/provider'
+    | '/admin/ads'
+    | '/ads/$campaignId'
+    | '/ads/new'
     | '/book/$serviceId'
     | '/bookings/$bookingId'
     | '/messages/$bookingId'
+    | '/ads'
     | '/messages'
+    | '/api/public/ad-image/$campaignId'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -269,6 +337,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/advertise'
     | '/auth'
     | '/bookings'
     | '/explore'
@@ -282,10 +351,15 @@ export interface FileRouteTypes {
     | '/providers/$slug'
     | '/categories/'
     | '/provider/'
+    | '/_authenticated/admin/ads'
+    | '/_authenticated/ads/$campaignId'
+    | '/_authenticated/ads/new'
     | '/_authenticated/book/$serviceId'
     | '/_authenticated/bookings/$bookingId'
     | '/_authenticated/messages/$bookingId'
+    | '/_authenticated/ads/'
     | '/_authenticated/messages/'
+    | '/api/public/ad-image/$campaignId'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -294,6 +368,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AdvertiseRoute: typeof AdvertiseRoute
   AuthRoute: typeof AuthRoute
   BookingsRoute: typeof BookingsRoute
   ExploreRoute: typeof ExploreRoute
@@ -303,6 +378,7 @@ export interface RootRouteChildren {
   CategoriesSlugRoute: typeof CategoriesSlugRoute
   ProvidersSlugRoute: typeof ProvidersSlugRoute
   CategoriesIndexRoute: typeof CategoriesIndexRoute
+  ApiPublicAdImageCampaignIdRoute: typeof ApiPublicAdImageCampaignIdRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -322,6 +398,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/advertise': {
+      id: '/advertise'
+      path: '/advertise'
+      fullPath: '/advertise'
+      preLoaderRoute: typeof AdvertiseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -415,6 +498,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProvidersSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/ads': {
+      id: '/_authenticated/admin/ads'
+      path: '/admin/ads'
+      fullPath: '/admin/ads'
+      preLoaderRoute: typeof AuthenticatedAdminAdsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ads/': {
+      id: '/_authenticated/ads/'
+      path: '/ads'
+      fullPath: '/ads/'
+      preLoaderRoute: typeof AuthenticatedAdsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ads/$campaignId': {
+      id: '/_authenticated/ads/$campaignId'
+      path: '/ads/$campaignId'
+      fullPath: '/ads/$campaignId'
+      preLoaderRoute: typeof AuthenticatedAdsCampaignIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ads/new': {
+      id: '/_authenticated/ads/new'
+      path: '/ads/new'
+      fullPath: '/ads/new'
+      preLoaderRoute: typeof AuthenticatedAdsNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/book/$serviceId': {
       id: '/_authenticated/book/$serviceId'
       path: '/book/$serviceId'
@@ -443,6 +554,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMessagesBookingIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/ad-image/$campaignId': {
+      id: '/api/public/ad-image/$campaignId'
+      path: '/api/public/ad-image/$campaignId'
+      fullPath: '/api/public/ad-image/$campaignId'
+      preLoaderRoute: typeof ApiPublicAdImageCampaignIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -470,18 +588,26 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedBecomeAProviderRoute: typeof AuthenticatedBecomeAProviderRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
+  AuthenticatedAdminAdsRoute: typeof AuthenticatedAdminAdsRoute
+  AuthenticatedAdsCampaignIdRoute: typeof AuthenticatedAdsCampaignIdRoute
+  AuthenticatedAdsNewRoute: typeof AuthenticatedAdsNewRoute
   AuthenticatedBookServiceIdRoute: typeof AuthenticatedBookServiceIdRoute
   AuthenticatedBookingsBookingIdRoute: typeof AuthenticatedBookingsBookingIdRoute
   AuthenticatedMessagesBookingIdRoute: typeof AuthenticatedMessagesBookingIdRoute
+  AuthenticatedAdsIndexRoute: typeof AuthenticatedAdsIndexRoute
   AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBecomeAProviderRoute: AuthenticatedBecomeAProviderRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
+  AuthenticatedAdminAdsRoute: AuthenticatedAdminAdsRoute,
+  AuthenticatedAdsCampaignIdRoute: AuthenticatedAdsCampaignIdRoute,
+  AuthenticatedAdsNewRoute: AuthenticatedAdsNewRoute,
   AuthenticatedBookServiceIdRoute: AuthenticatedBookServiceIdRoute,
   AuthenticatedBookingsBookingIdRoute: AuthenticatedBookingsBookingIdRoute,
   AuthenticatedMessagesBookingIdRoute: AuthenticatedMessagesBookingIdRoute,
+  AuthenticatedAdsIndexRoute: AuthenticatedAdsIndexRoute,
   AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
 }
 
@@ -505,6 +631,7 @@ const ProviderRouteWithChildren = ProviderRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AdvertiseRoute: AdvertiseRoute,
   AuthRoute: AuthRoute,
   BookingsRoute: BookingsRoute,
   ExploreRoute: ExploreRoute,
@@ -514,6 +641,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategoriesSlugRoute: CategoriesSlugRoute,
   ProvidersSlugRoute: ProvidersSlugRoute,
   CategoriesIndexRoute: CategoriesIndexRoute,
+  ApiPublicAdImageCampaignIdRoute: ApiPublicAdImageCampaignIdRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,

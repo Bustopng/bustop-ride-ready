@@ -113,6 +113,12 @@ function BookingForm({ service, userId, initialPhone }: { service: BookableServi
   const travelFee = travels ? (area?.travel_fee_minor ?? provider.travel_fee_minor ?? 0) : 0;
   const duration = durationLabel(service.duration_minutes);
 
+  // Opening the booking form after tapping an ad for this business counts as a follow-up for that ad.
+  useEffect(() => {
+    const campaignId = lastAdClick(provider.slug);
+    if (campaignId) void recordAdEvent(campaignId, "engagement");
+  }, [provider.slug]);
+
   const create = useMutation({
     mutationFn: createBooking,
     onSuccess: async (id, input) => {
@@ -121,6 +127,8 @@ function BookingForm({ service, userId, initialPhone }: { service: BookableServi
         await rememberPhone(userId, input.phone).catch(() => undefined);
         await queryClient.invalidateQueries({ queryKey: ["viewer"] });
       }
+      // Credits the booking to an ad the customer tapped, if there was one. Never blocks the booking.
+      await attributeBooking(id);
       await queryClient.invalidateQueries({ queryKey: ["bookings"] });
       void navigate({ to: "/bookings/$bookingId", params: { bookingId: id } });
     },

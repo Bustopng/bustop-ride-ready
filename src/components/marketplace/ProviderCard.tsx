@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, MapPin, Star } from "lucide-react";
 
-import type { ProviderResult } from "@/lib/marketplace";
+import type { Database } from "@/integrations/supabase/types";
 import { formatMoney } from "@/lib/pricing";
 import { locationLabels } from "@/lib/service-location";
 
@@ -18,12 +18,43 @@ export function RatingLine({ avg, count }: { avg: number; count: number }) {
   );
 }
 
-export function ProviderCard({ provider, eager = false }: { provider: ProviderResult; eager?: boolean }) {
+/** What a card shows. Search results and sponsored businesses both fit this shape. */
+export type ProviderCardData = {
+  slug: string;
+  display_name: string;
+  cover_url: string | null;
+  category_image_url: string | null;
+  is_sample: boolean;
+  is_verified: boolean;
+  neighborhood: string | null;
+  city_name: string;
+  matched_services: string[];
+  tagline: string | null;
+  service_location_type: Database["public"]["Enums"]["service_location_type"];
+  rating_avg: number;
+  rating_count: number;
+  from_price_minor: number | null;
+  currency_code: string;
+};
+
+export function ProviderCard({
+  provider,
+  eager = false,
+  sponsored = false,
+  onNavigate,
+}: {
+  provider: ProviderCardData;
+  eager?: boolean;
+  /** Paid placements are always labelled so customers can tell them from ordinary results. */
+  sponsored?: boolean;
+  onNavigate?: () => void;
+}) {
   const image = provider.cover_url ?? provider.category_image_url;
   return (
     <Link
       to="/providers/$slug"
       params={{ slug: provider.slug }}
+      {...(onNavigate ? { onClick: onNavigate } : {})}
       className="group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-card transition-shadow hover:shadow-float"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-secondary">
@@ -34,6 +65,11 @@ export function ProviderCard({ provider, eager = false }: { provider: ProviderRe
             loading={eager ? "eager" : "lazy"}
             className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
+        ) : null}
+        {sponsored ? (
+          <span className="absolute left-3 top-3 rounded-full bg-brand px-2.5 py-1 text-[11px] font-bold text-brand-foreground">
+            Sponsored
+          </span>
         ) : null}
         {provider.is_sample ? (
           <span className="absolute left-3 top-3 rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-semibold">

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BadgeCheck, ChevronRight, LogOut, Store, UserRound } from "lucide-react";
+import { BadgeCheck, ChevronRight, LogOut, Megaphone, ShieldCheck, Store, UserRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -163,6 +163,30 @@ function SignedIn({ viewer }: { viewer: Viewer }) {
         </span>
         <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
       </Link>
+
+      <Link to="/ads" className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-3xl border bg-card p-4 shadow-card hover:bg-accent">
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-soft">
+          <Megaphone className="size-6" aria-hidden="true" />
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate font-display text-lg font-bold">Advertising</span>
+          <span className="block text-sm text-muted-foreground">Promote a business or brand on BUSTOP</span>
+        </span>
+        <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
+      </Link>
+
+      {viewer.isAdmin ? (
+        <Link to="/admin/ads" className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-3xl border bg-card p-4 shadow-card hover:bg-accent">
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-soft">
+            <ShieldCheck className="size-6" aria-hidden="true" />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate font-display text-lg font-bold">Advertising administration</span>
+            <span className="block text-sm text-muted-foreground">Review ads, confirm payments and set prices</span>
+          </span>
+          <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
+        </Link>
+      ) : null}
 
       <Button variant="outline" className="mt-6 h-12 w-full rounded-full" onClick={() => void signOut()}>
         <LogOut className="size-4" aria-hidden="true" /> Sign out

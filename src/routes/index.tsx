@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarCheck, Home, Search, ShieldCheck, Store, Truck } from "lucide-react";
 import { z } from "zod";
 
+import { AdBanner, SponsoredOffers, SponsoredProviders } from "@/components/ads/AdSlots";
 import { CustomerShell } from "@/components/layout/CustomerShell";
 import { RouteError, RouteNotFound } from "@/components/layout/RouteStates";
 import { CategoryTile } from "@/components/marketplace/CategoryTile";
@@ -91,6 +92,8 @@ function HomePage() {
         </div>
       </section>
 
+      <AdBanner city={city} className="mx-auto max-w-6xl px-4 pt-6 md:pt-10" />
+
       <section className="mx-auto max-w-6xl px-4 pt-8 md:pt-12">
         <div className="flex items-end justify-between gap-4">
           <h2 className="text-2xl font-bold md:text-3xl">Browse services</h2>
@@ -128,6 +131,13 @@ function HomePage() {
         </div>
       </section>
 
+      <SponsoredProviders
+        placement="featured_card"
+        title="Featured businesses"
+        city={city}
+        className="mx-auto max-w-6xl px-4 pt-10 md:pt-14"
+      />
+
       <section className="mx-auto max-w-6xl px-4 pt-10 md:pt-14">
         <div className="flex items-end justify-between gap-4">
           <h2 className="text-2xl font-bold md:text-3xl">
@@ -159,6 +169,8 @@ function HomePage() {
           </div>
         )}
       </section>
+
+      <SponsoredOffers city={city} className="mx-auto max-w-6xl px-4 pt-10 md:pt-14" />
 
       <section className="mx-auto max-w-6xl px-4 pt-10 md:pt-14">
         <h2 className="text-2xl font-bold md:text-3xl">Popular cities</h2>

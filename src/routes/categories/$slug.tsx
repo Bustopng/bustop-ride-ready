@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ChevronLeft, SlidersHorizontal } from "lucide-react";
 
+import { SponsoredOffers, SponsoredProviders } from "@/components/ads/AdSlots";
 import { CustomerShell } from "@/components/layout/CustomerShell";
 import { RouteError, RouteNotFound } from "@/components/layout/RouteStates";
 import { ProviderCard } from "@/components/marketplace/ProviderCard";
@@ -86,6 +87,13 @@ function CategoryPage() {
           </div>
         ) : null}
 
+        <SponsoredProviders
+          placement="sponsored_section"
+          title={`Sponsored in ${category.name}`}
+          category={slug}
+          className="mt-6"
+        />
+
         <div className="mt-6 flex items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
             {data.total} {data.total === 1 ? "provider" : "providers"}
@@ -116,6 +124,8 @@ function CategoryPage() {
             </p>
           </div>
         )}
+
+        <SponsoredOffers category={slug} className="mt-10" />
       </div>
     </CustomerShell>
   );

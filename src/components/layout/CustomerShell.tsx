@@ -87,6 +87,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
             <Link to="/categories" className="hover:text-foreground">All services</Link>
             <Link to="/explore" className="hover:text-foreground">Find a provider</Link>
             <Link to="/provider" className="hover:text-foreground">List your business</Link>
+            <Link to="/advertise" className="hover:text-foreground">Advertise</Link>
           </div>
         </div>
       </footer>

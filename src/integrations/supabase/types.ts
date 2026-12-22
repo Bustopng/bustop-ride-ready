@@ -14,6 +14,370 @@ export type Database = {
   }
   public: {
     Tables: {
+      ad_campaigns: {
+        Row: {
+          activated_at: string | null
+          advertiser_id: string
+          body: string | null
+          category_id: string | null
+          city_id: string | null
+          created_at: string
+          cta_label: string | null
+          currency_code: string
+          destination_url: string | null
+          end_date: string
+          headline: string
+          id: string
+          image_path: string | null
+          keywords: string[]
+          name: string
+          placement: Database["public"]["Enums"]["ad_placement"]
+          price_per_day_minor: number
+          provider_id: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          start_date: string
+          status: Database["public"]["Enums"]["ad_status"]
+          total_minor: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at?: string | null
+          advertiser_id: string
+          body?: string | null
+          category_id?: string | null
+          city_id?: string | null
+          created_at?: string
+          cta_label?: string | null
+          currency_code: string
+          destination_url?: string | null
+          end_date: string
+          headline: string
+          id?: string
+          image_path?: string | null
+          keywords?: string[]
+          name: string
+          placement: Database["public"]["Enums"]["ad_placement"]
+          price_per_day_minor: number
+          provider_id?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          start_date: string
+          status?: Database["public"]["Enums"]["ad_status"]
+          total_minor: number
+          updated_at?: string
+        }
+        Update: {
+          activated_at?: string | null
+          advertiser_id?: string
+          body?: string | null
+          category_id?: string | null
+          city_id?: string | null
+          created_at?: string
+          cta_label?: string | null
+          currency_code?: string
+          destination_url?: string | null
+          end_date?: string
+          headline?: string
+          id?: string
+          image_path?: string | null
+          keywords?: string[]
+          name?: string
+          placement?: Database["public"]["Enums"]["ad_placement"]
+          price_per_day_minor?: number
+          provider_id?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          start_date?: string
+          status?: Database["public"]["Enums"]["ad_status"]
+          total_minor?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_campaigns_advertiser_id_fkey"
+            columns: ["advertiser_id"]
+            isOneToOne: false
+            referencedRelation: "advertisers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_campaigns_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "service_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_campaigns_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_campaigns_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "provider_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_conversions: {
+        Row: {
+          booking_id: string
+          campaign_id: string
+          click_event_id: number | null
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          campaign_id: string
+          click_event_id?: number | null
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          booking_id?: string
+          campaign_id?: string
+          click_event_id?: number | null
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_conversions_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_conversions_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_events: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          event_type: Database["public"]["Enums"]["ad_event_type"]
+          id: number
+          session_id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          event_type: Database["public"]["Enums"]["ad_event_type"]
+          id?: never
+          session_id: string
+          user_id?: string | null
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          event_type?: Database["public"]["Enums"]["ad_event_type"]
+          id?: never
+          session_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_events_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_payments: {
+        Row: {
+          advertiser_name: string
+          amount_minor: number
+          campaign_id: string | null
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          currency_code: string
+          gateway: string | null
+          id: string
+          method: string
+          note: string | null
+          placement: Database["public"]["Enums"]["ad_placement"]
+          reference: string
+          status: Database["public"]["Enums"]["ad_payment_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          advertiser_name: string
+          amount_minor: number
+          campaign_id?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          currency_code: string
+          gateway?: string | null
+          id?: string
+          method?: string
+          note?: string | null
+          placement: Database["public"]["Enums"]["ad_placement"]
+          reference: string
+          status?: Database["public"]["Enums"]["ad_payment_status"]
+        }
+        Update: {
+          advertiser_name?: string
+          amount_minor?: number
+          campaign_id?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          currency_code?: string
+          gateway?: string | null
+          id?: string
+          method?: string
+          note?: string | null
+          placement?: Database["public"]["Enums"]["ad_placement"]
+          reference?: string
+          status?: Database["public"]["Enums"]["ad_payment_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_payments_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: true
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_placement_prices: {
+        Row: {
+          currency_code: string
+          is_enabled: boolean
+          max_days: number
+          min_days: number
+          placement: Database["public"]["Enums"]["ad_placement"]
+          price_per_day_minor: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          currency_code: string
+          is_enabled?: boolean
+          max_days?: number
+          min_days?: number
+          placement: Database["public"]["Enums"]["ad_placement"]
+          price_per_day_minor?: number | null
+          updated_at?: string
+        }
+        Update: {
+          currency_code?: string
+          is_enabled?: boolean
+          max_days?: number
+          min_days?: number
+          placement?: Database["public"]["Enums"]["ad_placement"]
+          price_per_day_minor?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ad_settings: {
+        Row: {
+          attribution_window_days: number
+          id: boolean
+          manual_payment_enabled: boolean
+          payment_instructions: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attribution_window_days?: number
+          id?: boolean
+          manual_payment_enabled?: boolean
+          payment_instructions?: string | null
+          updated_at?: string
+        }
+        Update: {
+          attribution_window_days?: number
+          id?: boolean
+          manual_payment_enabled?: boolean
+          payment_instructions?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      advertisers: {
+        Row: {
+          advertiser_type: Database["public"]["Enums"]["advertiser_type"]
+          contact_email: string
+          contact_phone: string | null
+          created_at: string
+          id: string
+          is_suspended: boolean
+          name: string
+          owner_user_id: string
+          provider_id: string | null
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          advertiser_type: Database["public"]["Enums"]["advertiser_type"]
+          contact_email: string
+          contact_phone?: string | null
+          created_at?: string
+          id?: string
+          is_suspended?: boolean
+          name: string
+          owner_user_id: string
+          provider_id?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          advertiser_type?: Database["public"]["Enums"]["advertiser_type"]
+          contact_email?: string
+          contact_phone?: string | null
+          created_at?: string
+          id?: string
+          is_suspended?: boolean
+          name?: string
+          owner_user_id?: string
+          provider_id?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "advertisers_owner_user_id_fkey"
+            columns: ["owner_user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "advertisers_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: true
+            referencedRelation: "provider_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_events: {
         Row: {
           actor_id: string | null
@@ -1083,6 +1447,71 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ad_require_admin: { Args: Record<PropertyKey, never>; Returns: string }
+      admin_ad_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          advertiser_count: number
+          awaiting_minor: number
+          awaiting_payment: number
+          confirmed_minor: number
+          currency_code: string
+          pending_review: number
+          running: number
+        }[]
+      }
+      admin_ad_revenue_report: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          currency_code: string
+          month: string
+          payment_count: number
+          placement: Database["public"]["Enums"]["ad_placement"]
+          revenue_minor: number
+        }[]
+      }
+      admin_confirm_ad_payment: {
+        Args: { p_campaign_id: string; p_note?: string }
+        Returns: Database["public"]["Enums"]["ad_status"]
+      }
+      admin_review_ad_campaign: {
+        Args: { p_approve: boolean; p_campaign_id: string; p_note?: string }
+        Returns: Database["public"]["Enums"]["ad_status"]
+      }
+      admin_set_ad_campaign_state: {
+        Args: { p_action: string; p_campaign_id: string; p_note?: string }
+        Returns: Database["public"]["Enums"]["ad_status"]
+      }
+      admin_set_ad_price: {
+        Args: {
+          p_enabled: boolean
+          p_max_days: number
+          p_min_days: number
+          p_placement: Database["public"]["Enums"]["ad_placement"]
+          p_price_per_day_minor: number
+        }
+        Returns: undefined
+      }
+      admin_set_advertiser_suspended: {
+        Args: { p_advertiser_id: string; p_suspended: boolean }
+        Returns: undefined
+      }
+      admin_update_ad_settings: {
+        Args: {
+          p_attribution_window_days: number
+          p_manual_payment_enabled: boolean
+          p_payment_instructions: string
+        }
+        Returns: undefined
+      }
+      advertiser_set_campaign_state: {
+        Args: { p_action: string; p_campaign_id: string }
+        Returns: Database["public"]["Enums"]["ad_status"]
+      }
+      attribute_booking_to_ad: {
+        Args: { p_booking_id: string; p_session_id: string }
+        Returns: boolean
+      }
       booking_record: {
         Args: {
           p_actor_role: Database["public"]["Enums"]["app_role"]
@@ -1098,6 +1527,16 @@ export type Database = {
       cancel_booking: {
         Args: { p_booking_id: string; p_reason?: string }
         Returns: Database["public"]["Enums"]["booking_status"]
+      }
+      create_advertiser_account: {
+        Args: {
+          p_email: string
+          p_name: string
+          p_phone?: string
+          p_type: Database["public"]["Enums"]["advertiser_type"]
+          p_website?: string
+        }
+        Returns: string
       }
       create_booking: {
         Args: {
@@ -1142,6 +1581,60 @@ export type Database = {
       customer_confirm_completion: {
         Args: { p_booking_id: string }
         Returns: Database["public"]["Enums"]["booking_status"]
+      }
+      get_active_ads: {
+        Args: {
+          p_category_slug?: string
+          p_city_slug?: string
+          p_limit?: number
+          p_placement: Database["public"]["Enums"]["ad_placement"]
+          p_query?: string
+        }
+        Returns: {
+          advertiser_name: string
+          body: string
+          campaign_id: string
+          category_image_url: string
+          city_name: string
+          cover_url: string
+          cta_label: string
+          currency_code: string
+          destination_url: string
+          display_name: string
+          from_price_minor: number
+          has_image: boolean
+          headline: string
+          id: string
+          is_verified: boolean
+          neighborhood: string
+          rating_avg: number
+          rating_count: number
+          service_location_type: Database["public"]["Enums"]["service_location_type"]
+          slug: string
+          tagline: string
+        }[]
+      }
+      get_ad_campaign_daily: {
+        Args: { p_campaign_id: string }
+        Returns: {
+          booking_count: number
+          clicks: number
+          day: string
+          engagements: number
+          impressions: number
+        }[]
+      }
+      get_ad_campaign_stats: {
+        Args: { p_advertiser_id?: string }
+        Returns: {
+          booking_count: number
+          booking_value_minor: number
+          campaign_id: string
+          clicks: number
+          completed_count: number
+          engagements: number
+          impressions: number
+        }[]
       }
       get_available_slots: {
         Args: { p_date: string; p_service_id: string }
@@ -1202,6 +1695,32 @@ export type Database = {
         }
         Returns: Database["public"]["Enums"]["booking_status"]
       }
+      record_ad_event: {
+        Args: {
+          p_campaign_id: string
+          p_event_type: Database["public"]["Enums"]["ad_event_type"]
+          p_session_id: string
+        }
+        Returns: boolean
+      }
+      save_ad_campaign: {
+        Args: {
+          p_body?: string
+          p_campaign_id?: string
+          p_category_slug?: string
+          p_city_slug?: string
+          p_cta_label?: string
+          p_destination_url?: string
+          p_end_date: string
+          p_headline: string
+          p_image_path?: string
+          p_keywords?: string[]
+          p_name: string
+          p_placement: Database["public"]["Enums"]["ad_placement"]
+          p_start_date: string
+        }
+        Returns: string
+      }
       search_providers: {
         Args: {
           p_category_slug?: string
@@ -1253,6 +1772,22 @@ export type Database = {
       }
     }
     Enums: {
+      ad_event_type: "impression" | "click" | "engagement"
+      ad_payment_status: "pending" | "confirmed" | "cancelled"
+      ad_placement:
+        | "featured_card"
+        | "sponsored_section"
+        | "banner"
+        | "sponsored_offer"
+        | "sponsored_search"
+      ad_status:
+        | "pending_review"
+        | "rejected"
+        | "awaiting_payment"
+        | "active"
+        | "paused"
+        | "cancelled"
+      advertiser_type: "business" | "external"
       app_role: "customer" | "provider" | "admin"
       booking_location_mode: "at_provider" | "at_customer" | "pickup_delivery"
       booking_status:
@@ -1402,6 +1937,24 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      ad_event_type: ["impression", "click", "engagement"],
+      ad_payment_status: ["pending", "confirmed", "cancelled"],
+      ad_placement: [
+        "featured_card",
+        "sponsored_section",
+        "banner",
+        "sponsored_offer",
+        "sponsored_search",
+      ],
+      ad_status: [
+        "pending_review",
+        "rejected",
+        "awaiting_payment",
+        "active",
+        "paused",
+        "cancelled",
+      ],
+      advertiser_type: ["business", "external"],
       app_role: ["customer", "provider", "admin"],
       booking_location_mode: ["at_provider", "at_customer", "pickup_delivery"],
       booking_status: [

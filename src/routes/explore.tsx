@@ -4,6 +4,7 @@ import { BadgeCheck, Zap } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 
+import { SponsoredProviders } from "@/components/ads/AdSlots";
 import { CustomerShell } from "@/components/layout/CustomerShell";
 import { RouteError, RouteNotFound } from "@/components/layout/RouteStates";
 import { CitySelect } from "@/components/marketplace/CitySelect";
@@ -246,6 +247,18 @@ function ExplorePage() {
             </Link>
           ))}
         </div>
+
+        {data.page === 1 ? (
+          <SponsoredProviders
+            placement="sponsored_search"
+            title="Sponsored results"
+            category={search.category}
+            city={search.city}
+            q={search.q}
+            limit={2}
+            className="mt-6"
+          />
+        ) : null}
 
         <div className="mt-6 flex items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground" data-testid="result-count">

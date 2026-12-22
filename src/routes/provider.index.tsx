@@ -151,6 +151,11 @@ function Dashboard({ viewer }: { viewer: Viewer }) {
         </Link>
       ) : null}
 
+      <Link to="/ads" className="mt-6 block rounded-3xl border bg-card p-5 shadow-card transition-colors hover:bg-accent">
+        <p className="font-display text-xl font-bold">Advertise your business</p>
+        <p className="text-sm text-muted-foreground">Appear as a featured or sponsored business and see the bookings it brings.</p>
+      </Link>
+
       <h2 className="mt-8 text-2xl font-bold">Get ready for customers</h2>
       <ol className="mt-4 grid gap-3">
         {steps.map((s) => (
