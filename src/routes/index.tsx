@@ -78,7 +78,7 @@ function HomePage() {
             className="w-auto border-primary/15 bg-background/60"
           />
           <h1 className="mt-5 max-w-2xl text-4xl font-extrabold leading-[1.05] text-brand-foreground md:text-6xl">
-            Whatever you need done, there's a stop for it to get things done.
+            Get things done.
             <span className="mt-2 block font-display tracking-tight">
               <span className="text-[1.35em]">B</span>ustop.
             </span>
