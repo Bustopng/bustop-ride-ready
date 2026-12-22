@@ -78,6 +78,20 @@
       "when": 1797925221548,
       "tag": "0010_provider_categories_surrogate_key",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797925806559,
+      "tag": "0011_service_specific_booking_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797926074085,
+      "tag": "0012_keep_review_totals_current",
+      "breakpoints": true
     }
   ]
 }

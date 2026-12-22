@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { StatusBadge } from "@/components/bookings/BookingCard";
+import { BookingReview } from "@/components/reviews/BookingReview";
 import { Field, FormError, inputClass } from "@/components/forms/Field";
 import { CustomerShell } from "@/components/layout/CustomerShell";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import { formatClock, formatDayTime } from "@/lib/datetime";
 import { formatPhone } from "@/lib/phone";
 import { formatMoney, parseMoneyInput } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { canReview } from "@/lib/reviews";
 
 export const Route = createFileRoute("/_authenticated/bookings/$bookingId")({
   head: () => ({ meta: [{ title: "Booking | BUSTOP" }, { name: "description", content: "Manage your BUSTOP service booking and message your provider." }, { property: "og:title", content: "Booking | BUSTOP" }, { property: "og:description", content: "Manage your BUSTOP service booking and message your provider." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -210,6 +212,8 @@ function BookingView({ booking: b, role }: { booking: BookingDetail; role: Booki
           </button>
         ) : null}
       </section>
+
+      {canReview(b.status, role) ? <BookingReview bookingId={b.id} userId={b.customer_id} serviceName={b.service_name} businessName={b.provider.display_name} /> : null}
 
       {closed ? null : (
         <ol className="mt-6 grid gap-0" aria-label="Progress">

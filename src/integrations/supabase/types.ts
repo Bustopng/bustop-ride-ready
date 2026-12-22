@@ -893,6 +893,72 @@ export type Database = {
           },
         ]
       }
+      reviews: {
+        Row: {
+          body: string | null
+          booking_id: string
+          created_at: string
+          customer_id: string
+          id: string
+          provider_id: string
+          rating: number
+          service_id: string | null
+          service_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          booking_id: string
+          created_at?: string
+          customer_id: string
+          id?: string
+          provider_id: string
+          rating: number
+          service_id?: string | null
+          service_name: string
+        }
+        Update: {
+          body?: string | null
+          booking_id?: string
+          created_at?: string
+          customer_id?: string
+          id?: string
+          provider_id?: string
+          rating?: number
+          service_id?: string | null
+          service_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "provider_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "provider_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_areas: {
         Row: {
           city_id: string
@@ -1095,6 +1161,23 @@ export type Database = {
           unread_count: number
         }[]
       }
+      get_provider_reviews: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_provider_id: string
+          p_service_id?: string
+        }
+        Returns: {
+          body: string
+          created_at: string
+          id: string
+          rating: number
+          service_id: string
+          service_name: string
+          total_count: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1164,6 +1247,10 @@ export type Database = {
       }
       set_provider_availability: { Args: { p_slots: Json }; Returns: number }
       set_provider_categories: { Args: { p_slugs: string[] }; Returns: number }
+      submit_booking_review: {
+        Args: { p_body?: string; p_booking_id: string; p_rating: number }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "customer" | "provider" | "admin"

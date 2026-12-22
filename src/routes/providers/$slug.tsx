@@ -2,22 +2,32 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BadgeCheck, Building2, ChevronLeft, Clock, MapPin, Share2, UserRound, Zap } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import { CustomerShell } from "@/components/layout/CustomerShell";
 import { RouteError, RouteNotFound } from "@/components/layout/RouteStates";
 import { RatingLine } from "@/components/marketplace/ProviderCard";
+import { ProviderReviews } from "@/components/reviews/ProviderReviews";
 import { Button } from "@/components/ui/button";
 import { hoursByDay } from "@/lib/hours";
 import { categoriesQuery, providerQuery } from "@/lib/marketplace";
 import { durationLabel, formatMoney, priceLabel } from "@/lib/pricing";
 import { locationLabels } from "@/lib/service-location";
+import { providerReviewsQuery } from "@/lib/reviews";
 
 export const Route = createFileRoute("/providers/$slug")({
-  loader: async ({ context, params }) => {
+  validateSearch: (raw: Record<string, unknown>): { reviewService?: string; reviewPage?: number } => {
+    const service = z.uuid().safeParse(raw["reviewService"]);
+    const page = Number(raw["reviewPage"]);
+    return { ...(service.success ? { reviewService: service.data } : {}), reviewPage: Number.isInteger(page) && page > 0 ? Math.min(page, 10000) : 1 };
+  },
+  loaderDeps: ({ search }) => ({ reviewService: search.reviewService, reviewPage: search.reviewPage }),
+  loader: async ({ context, params, deps }) => {
     const [p] = await Promise.all([
       context.queryClient.ensureQueryData(providerQuery(params.slug)),
       context.queryClient.ensureQueryData(categoriesQuery),
     ]);
+    await context.queryClient.ensureQueryData(providerReviewsQuery(p.id, deps.reviewService, deps.reviewPage));
     return { name: p.display_name, tagline: p.tagline, city: p.city.name };
   },
   head: ({ loaderData }) => {
@@ -276,6 +286,8 @@ function ProviderPage() {
               ))
             )}
           </section>
+
+          <ProviderReviews providerId={p.id} services={p.services} isSample={p.is_sample} />
 
           <section className="mt-8 rounded-3xl bg-surface p-5 text-sm text-muted-foreground">
             {p.is_sample

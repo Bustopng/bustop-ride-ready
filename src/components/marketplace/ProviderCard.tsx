@@ -10,7 +10,7 @@ export function RatingLine({ avg, count }: { avg: number; count: number }) {
     return <span className="text-sm font-medium text-muted-foreground">New on BUSTOP</span>;
   }
   return (
-    <span className="inline-flex items-center gap-1 text-sm font-semibold">
+    <span className="inline-flex items-center gap-1 text-sm font-semibold" aria-label={`${avg.toFixed(1)} out of 5 from ${count} reviews`}>
       <Star className="size-4 fill-brand text-brand" aria-hidden="true" />
       {avg.toFixed(1)}
       <span className="font-normal text-muted-foreground">({count})</span>
