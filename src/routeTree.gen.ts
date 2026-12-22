@@ -25,6 +25,7 @@ import { Route as CategoriesSlugRouteImport } from './routes/categories/$slug'
 import { Route as ProviderIndexRouteImport } from './routes/provider.index'
 import { Route as ProviderSectionRouteImport } from './routes/provider.$section'
 import { Route as ProvidersSlugRouteImport } from './routes/providers/$slug'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
 import { Route as AuthenticatedAdsIndexRouteImport } from './routes/_authenticated/ads.index'
 import { Route as AuthenticatedAdsCampaignIdRouteImport } from './routes/_authenticated/ads.$campaignId'
@@ -119,6 +120,11 @@ const ProvidersSlugRoute = ProvidersSlugRouteImport.update({
   path: '/providers/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminAdsRoute = AuthenticatedAdminAdsRouteImport.update({
   id: '/admin/ads',
   path: '/admin/ads',
@@ -209,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/book/$serviceId': typeof AuthenticatedBookServiceIdRoute
   '/bookings/$bookingId': typeof AuthenticatedBookingsBookingIdRoute
   '/messages/$bookingId': typeof AuthenticatedMessagesBookingIdRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/ads/': typeof AuthenticatedAdsIndexRoute
   '/messages/': typeof AuthenticatedMessagesIndexRoute
   '/api/public/ad-image/$campaignId': typeof ApiPublicAdImageCampaignIdRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/book/$serviceId': typeof AuthenticatedBookServiceIdRoute
   '/bookings/$bookingId': typeof AuthenticatedBookingsBookingIdRoute
   '/messages/$bookingId': typeof AuthenticatedMessagesBookingIdRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/ads': typeof AuthenticatedAdsIndexRoute
   '/messages': typeof AuthenticatedMessagesIndexRoute
   '/api/public/ad-image/$campaignId': typeof ApiPublicAdImageCampaignIdRoute
@@ -268,6 +276,7 @@ export interface FileRoutesById {
   '/_authenticated/book/$serviceId': typeof AuthenticatedBookServiceIdRoute
   '/_authenticated/bookings/$bookingId': typeof AuthenticatedBookingsBookingIdRoute
   '/_authenticated/messages/$bookingId': typeof AuthenticatedMessagesBookingIdRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/ads/': typeof AuthenticatedAdsIndexRoute
   '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
   '/api/public/ad-image/$campaignId': typeof ApiPublicAdImageCampaignIdRoute
@@ -299,6 +308,7 @@ export interface FileRouteTypes {
     | '/book/$serviceId'
     | '/bookings/$bookingId'
     | '/messages/$bookingId'
+    | '/admin/'
     | '/ads/'
     | '/messages/'
     | '/api/public/ad-image/$campaignId'
@@ -327,6 +337,7 @@ export interface FileRouteTypes {
     | '/book/$serviceId'
     | '/bookings/$bookingId'
     | '/messages/$bookingId'
+    | '/admin'
     | '/ads'
     | '/messages'
     | '/api/public/ad-image/$campaignId'
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/_authenticated/book/$serviceId'
     | '/_authenticated/bookings/$bookingId'
     | '/_authenticated/messages/$bookingId'
+    | '/_authenticated/admin/'
     | '/_authenticated/ads/'
     | '/_authenticated/messages/'
     | '/api/public/ad-image/$campaignId'
@@ -498,6 +510,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProvidersSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/ads': {
       id: '/_authenticated/admin/ads'
       path: '/admin/ads'
@@ -594,6 +613,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBookServiceIdRoute: typeof AuthenticatedBookServiceIdRoute
   AuthenticatedBookingsBookingIdRoute: typeof AuthenticatedBookingsBookingIdRoute
   AuthenticatedMessagesBookingIdRoute: typeof AuthenticatedMessagesBookingIdRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdsIndexRoute: typeof AuthenticatedAdsIndexRoute
   AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
 }
@@ -607,6 +627,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBookServiceIdRoute: AuthenticatedBookServiceIdRoute,
   AuthenticatedBookingsBookingIdRoute: AuthenticatedBookingsBookingIdRoute,
   AuthenticatedMessagesBookingIdRoute: AuthenticatedMessagesBookingIdRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdsIndexRoute: AuthenticatedAdsIndexRoute,
   AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
 }

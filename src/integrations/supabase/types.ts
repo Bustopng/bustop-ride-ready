@@ -320,6 +320,43 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_actions: {
+        Row: {
+          action: string
+          admin_id: string
+          admin_name: string
+          created_at: string
+          id: string
+          note: string | null
+          target_id: string | null
+          target_label: string
+          target_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_id: string
+          admin_name: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          target_id?: string | null
+          target_label: string
+          target_type: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          admin_name?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          target_id?: string | null
+          target_label?: string
+          target_type?: string
+        }
+        Relationships: []
+      }
       advertisers: {
         Row: {
           advertiser_type: Database["public"]["Enums"]["advertiser_type"]
@@ -1470,13 +1507,156 @@ export type Database = {
           revenue_minor: number
         }[]
       }
+      admin_cancel_booking: {
+        Args: { p_booking_id: string; p_reason: string }
+        Returns: Database["public"]["Enums"]["booking_status"]
+      }
       admin_confirm_ad_payment: {
         Args: { p_campaign_id: string; p_note?: string }
         Returns: Database["public"]["Enums"]["ad_status"]
       }
+      admin_list_bookings: {
+        Args: {
+          p_group?: string
+          p_limit?: number
+          p_offset?: number
+          p_query?: string
+        }
+        Returns: {
+          contact_phone: string
+          created_at: string
+          currency_code: string
+          customer_name: string
+          id: string
+          location_mode: Database["public"]["Enums"]["booking_location_mode"]
+          provider_name: string
+          provider_slug: string
+          reference: string
+          scheduled_start: string
+          service_name: string
+          status: Database["public"]["Enums"]["booking_status"]
+          timezone: string
+          total_count: number
+          total_minor: number
+        }[]
+      }
+      admin_list_categories: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          default_booking_type: Database["public"]["Enums"]["booking_type"]
+          description: string
+          id: string
+          is_active: boolean
+          name: string
+          parent_id: string
+          service_count: number
+          slug: string
+          sort_order: number
+        }[]
+      }
+      admin_list_cities: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          is_active: boolean
+          is_featured: boolean
+          name: string
+          provider_count: number
+          region_id: string
+          region_name: string
+          slug: string
+          sort_order: number
+        }[]
+      }
+      admin_list_people: {
+        Args: {
+          p_filter?: string
+          p_limit?: number
+          p_offset?: number
+          p_query?: string
+        }
+        Returns: {
+          booking_count: number
+          city_name: string
+          created_at: string
+          email: string
+          email_confirmed: boolean
+          full_name: string
+          id: string
+          is_admin: boolean
+          last_sign_in_at: string
+          phone: string
+          provider_name: string
+          provider_slug: string
+          total_count: number
+        }[]
+      }
+      admin_list_providers: {
+        Args: {
+          p_filter?: string
+          p_limit?: number
+          p_offset?: number
+          p_query?: string
+        }
+        Returns: {
+          booking_count: number
+          category_name: string
+          city_name: string
+          created_at: string
+          display_name: string
+          id: string
+          is_active: boolean
+          is_sample: boolean
+          is_verified: boolean
+          owner_email: string
+          owner_id: string
+          owner_name: string
+          phone: string
+          provider_type: Database["public"]["Enums"]["provider_type"]
+          rating_avg: number
+          rating_count: number
+          service_count: number
+          slug: string
+          total_count: number
+        }[]
+      }
+      admin_log: {
+        Args: {
+          p_action: string
+          p_label: string
+          p_note: string
+          p_target_id: string
+          p_target_type: string
+        }
+        Returns: undefined
+      }
+      admin_ops_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_review_ad_campaign: {
         Args: { p_approve: boolean; p_campaign_id: string; p_note?: string }
         Returns: Database["public"]["Enums"]["ad_status"]
+      }
+      admin_save_category: {
+        Args: {
+          p_default_booking_type: Database["public"]["Enums"]["booking_type"]
+          p_description: string
+          p_id: string
+          p_is_active: boolean
+          p_name: string
+          p_parent_id: string
+          p_sort_order: number
+        }
+        Returns: string
+      }
+      admin_save_city: {
+        Args: {
+          p_id: string
+          p_is_active: boolean
+          p_is_featured: boolean
+          p_name: string
+          p_region_id: string
+          p_sort_order: number
+        }
+        Returns: string
       }
       admin_set_ad_campaign_state: {
         Args: { p_action: string; p_campaign_id: string; p_note?: string }
@@ -1492,8 +1672,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_set_admin: {
+        Args: { p_grant: boolean; p_user_id: string }
+        Returns: undefined
+      }
       admin_set_advertiser_suspended: {
         Args: { p_advertiser_id: string; p_suspended: boolean }
+        Returns: undefined
+      }
+      admin_set_provider_state: {
+        Args: { p_action: string; p_note?: string; p_provider_id: string }
         Returns: undefined
       }
       admin_update_ad_settings: {

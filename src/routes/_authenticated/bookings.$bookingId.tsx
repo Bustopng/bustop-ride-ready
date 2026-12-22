@@ -142,7 +142,7 @@ function BookingView({ booking: b, role }: { booking: BookingDetail; role: Booki
           {closed
             ? b.status === "declined"
               ? role === "customer" ? "The provider couldn't take this booking." : "You declined this request."
-              : `Cancelled by ${b.cancelled_by === role ? "you" : b.cancelled_by === "provider" ? "the provider" : "the customer"}.`
+              : `Cancelled by ${b.cancelled_by === role ? "you" : b.cancelled_by === "admin" ? "BUSTOP" : b.cancelled_by === "provider" ? "the provider" : "the customer"}.`
             : b.status === "completed"
               ? "This booking is complete."
               : role === "customer"
@@ -308,7 +308,7 @@ function BookingView({ booking: b, role }: { booking: BookingDetail; role: Booki
             <li key={e.id} className="flex justify-between gap-4">
               <span>
                 {e.status === "requested" ? "Requested" : STATUS_LABEL[e.status]}
-                <span className="text-muted-foreground"> · {e.actor_role === role ? "you" : e.actor_role}</span>
+                <span className="text-muted-foreground"> · {e.actor_role === role ? "you" : e.actor_role === "admin" ? "BUSTOP" : e.actor_role}</span>
                 {e.note ? <span className="block text-muted-foreground">{e.note}</span> : null}
               </span>
               <span className="shrink-0 text-muted-foreground">{formatDayTime(e.created_at, b.timezone)}</span>

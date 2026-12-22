@@ -176,13 +176,13 @@ function SignedIn({ viewer }: { viewer: Viewer }) {
       </Link>
 
       {viewer.isAdmin ? (
-        <Link to="/admin/ads" className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-3xl border bg-card p-4 shadow-card hover:bg-accent">
+        <Link to="/admin" className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-3xl border bg-card p-4 shadow-card hover:bg-accent">
           <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-soft">
             <ShieldCheck className="size-6" aria-hidden="true" />
           </span>
           <span className="min-w-0">
-            <span className="block truncate font-display text-lg font-bold">Advertising administration</span>
-            <span className="block text-sm text-muted-foreground">Review ads, confirm payments and set prices</span>
+            <span className="block truncate font-display text-lg font-bold">Administration</span>
+            <span className="block text-sm text-muted-foreground">Manage businesses, people, bookings and ads</span>
           </span>
           <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
         </Link>
