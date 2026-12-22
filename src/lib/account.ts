@@ -81,7 +81,8 @@ export async function updateProfile(
 export type ProviderOnboardingInput = {
   providerType: ProviderType;
   displayName: string;
-  categorySlug: string;
+  /** Every type of service offered; the first is the main one. */
+  categorySlugs: string[];
   citySlug: string;
   serviceLocationType: LocationType;
   neighborhood: string;
@@ -100,6 +101,8 @@ const ONBOARDING_ERRORS: Record<string, string> = {
   TEXT_TOO_LONG: "One of the descriptions is too long.",
   INVALID_CITY: "Choose a city from the list.",
   INVALID_CATEGORY: "Choose a category from the list.",
+  TOO_MANY_CATEGORIES: "Choose fewer service types.",
+  CATEGORY_REQUIRED: "Choose at least one service you offer.",
 };
 
 /** Creates the provider listing, business and first branch, and grants the provider role, in one step. */
@@ -108,7 +111,8 @@ export async function createProviderAccount(input: ProviderOnboardingInput): Pro
   const args: Database["public"]["Functions"]["create_provider_account"]["Args"] = {
     p_provider_type: input.providerType,
     p_display_name: input.displayName,
-    p_category_slug: input.categorySlug,
+    p_category_slug: input.categorySlugs[0] ?? "",
+    p_category_slugs: input.categorySlugs,
     p_city_slug: input.citySlug,
     p_service_location_type: input.serviceLocationType,
     p_neighborhood: input.neighborhood,
@@ -139,7 +143,8 @@ export function providerAccountQuery(userId: string) {
           `id, slug, display_name, provider_type, tagline, bio, neighborhood, address_line, service_location_type,
            is_verified, is_active, country_id, currency_code, travel_fee_minor, min_booking_minor, accepts_instant,
            city:cities(slug, name),
-           category:service_categories(slug, name),
+           category:service_categories!primary_category_id(slug, name),
+           offered:provider_categories(category:service_categories(slug, name, sort_order)),
            business:businesses(id, legal_name, registration_number, business_email, business_phone, website, team_size),
            branches:business_locations(id, name, neighborhood, address_line, phone, is_primary, is_active, city:cities(slug, name)),
            services:provider_services(count),
@@ -151,6 +156,7 @@ export function providerAccountQuery(userId: string) {
       if (!data) return null;
       return {
         ...data,
+        offered: sortOffered(data.offered, data.category?.slug),
         serviceCount: data.services[0]?.count ?? 0,
         hoursCount: data.hours[0]?.count ?? 0,
         branches: [...data.branches].sort(
@@ -163,6 +169,26 @@ export function providerAccountQuery(userId: string) {
 export type ProviderAccount = NonNullable<
   Awaited<ReturnType<NonNullable<ReturnType<typeof providerAccountQuery>["queryFn"]>>>
 >;
+
+/** Main service first, then the order categories are shown everywhere else. */
+export function sortOffered(
+  rows: readonly { category: { slug: string; name: string; sort_order: number } }[],
+  mainSlug: string | undefined,
+) {
+  return rows
+    .map((r) => r.category)
+    .sort((a, b) => Number(b.slug === mainSlug) - Number(a.slug === mainSlug) || a.sort_order - b.sort_order)
+    .map((c) => ({ slug: c.slug, name: c.name }));
+}
+
+/** Replaces the service types a provider offers; the first becomes their main service. */
+export async function setProviderCategories(slugs: string[]) {
+  const { error } = await supabase.rpc("set_provider_categories", { p_slugs: slugs });
+  if (error) {
+    const code = Object.keys(ONBOARDING_ERRORS).find((k) => error.message.includes(k));
+    throw new Error((code && ONBOARDING_ERRORS[code]) ?? "We couldn't save the services you offer. Please try again.");
+  }
+}
 
 async function cityBySlug(slug: string) {
   const { data, error } = await supabase.from("cities").select("id, country_id").eq("slug", slug).maybeSingle();
@@ -177,24 +203,18 @@ export async function updateProviderProfile(
     displayName: string;
     tagline: string | null;
     bio: string | null;
-    categorySlug: string;
     citySlug: string;
     neighborhood: string | null;
     serviceLocationType: LocationType;
   },
 ) {
-  const [city, category] = await Promise.all([
-    cityBySlug(input.citySlug),
-    supabase.from("service_categories").select("id").eq("slug", input.categorySlug).maybeSingle(),
-  ]);
-  if (category.error) throw new Error(category.error.message);
+  const city = await cityBySlug(input.citySlug);
   const { error } = await supabase
     .from("provider_profiles")
     .update({
       display_name: input.displayName,
       tagline: input.tagline,
       bio: input.bio,
-      primary_category_id: category.data?.id ?? null,
       city_id: city.id,
       neighborhood: input.neighborhood,
       service_location_type: input.serviceLocationType,

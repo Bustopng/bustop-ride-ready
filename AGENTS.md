@@ -47,3 +47,4 @@ use the editor.
 - Build order follows the plan's six phases; see docs/architecture.md.
 - Private booking chat reads and writes live in `src/lib/chat.ts`, with participant-only RLS on `booking_messages`; only recipients may set read receipts. Why: customers and provider owners must never read another booking's messages.
 - App emails use Lovable managed sending through `src/lib/email-templates/send-email.ts`; register templates in its sibling registry and never create email queues or arbitrary-recipient public send endpoints. Why: managed delivery enforces retries and suppression while sending stays server-only.
+- The service types a provider offers live in `provider_categories` (top-level categories), written only by `create_provider_account`, `set_provider_categories` and the sync triggers; a provider is listed under a category only through an active service in it. Why: registration can record several service types without listing anything unbookable.

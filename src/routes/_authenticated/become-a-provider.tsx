@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/brand/Logo";
+import { CategoryPicker } from "@/components/forms/CategoryPicker";
 import { Field, FormError, inputClass, OptionSelect } from "@/components/forms/Field";
 import { Button } from "@/components/ui/button";
 import {
@@ -68,7 +69,7 @@ function OnboardingPage() {
   const [step, setStep] = useState(1);
   const [type, setType] = useState<ProviderType | null>(null);
   const [displayName, setDisplayName] = useState("");
-  const [category, setCategory] = useState("");
+  const [offered, setOffered] = useState<string[]>([]);
   const [city, setCity] = useState("");
   const [neighborhood, setNeighborhood] = useState("");
   const [where, setWhere] = useState<ServiceLocationType | "">("");
@@ -96,7 +97,7 @@ function OnboardingPage() {
   function validateDetails(): boolean {
     const name = displayName.trim();
     if (name.length < 2 || name.length > 80) return fail(`Enter ${isBusiness ? "your business name" : "the name customers will see"}.`);
-    if (!category) return fail("Choose the main service you offer.");
+    if (offered.length === 0) return fail("Choose at least one service you offer.");
     if (!city) return fail("Choose your city.");
     if (!where) return fail("Tell us where the service happens.");
     return true;
@@ -120,7 +121,7 @@ function OnboardingPage() {
     create.mutate({
       providerType: type,
       displayName: displayName.trim(),
-      categorySlug: category,
+      categorySlugs: offered,
       citySlug: city,
       serviceLocationType: where,
       neighborhood: neighborhood.trim(),
@@ -209,9 +210,13 @@ function OnboardingPage() {
               <Field label={isBusiness ? "Business name" : "Name customers will see"} htmlFor="ob-name">
                 <input id="ob-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={80} className={inputClass} />
               </Field>
-              <Field label="Main service" htmlFor="ob-category">
-                <OptionSelect id="ob-category" value={category} onChange={setCategory} placeholder="Choose a category" options={categories.filter((c) => c.parent_id === null).map((c) => ({ value: c.slug, label: c.name }))} />
-              </Field>
+              <CategoryPicker
+                label="What services do you offer?"
+                hint="Choose every type of service you offer. The first one you pick is your main service."
+                options={categories.filter((c) => c.parent_id === null)}
+                value={offered}
+                onChange={setOffered}
+              />
               <Field label="City" htmlFor="ob-city">
                 <OptionSelect id="ob-city" value={city} onChange={setCity} placeholder="Choose your city" options={cities.map((c) => ({ value: c.slug, label: c.name }))} />
               </Field>

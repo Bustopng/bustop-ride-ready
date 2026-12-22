@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Switch } from "@/components/ui/switch";
 import type { ProviderAccount } from "@/lib/account";
 import { categoriesQuery } from "@/lib/marketplace";
+import { offeredWithoutServices } from "@/lib/offered-categories";
 import {
   durationLabel, formatMoney, minorToInput, parseMoneyInput, priceLabel, type PricingModel,
 } from "@/lib/pricing";
@@ -37,7 +38,18 @@ const GENERAL = "__general";
 
 export function ServiceManager({ account }: { account: ProviderAccount }) {
   const { data: services } = useQuery(myServicesQuery(account.id));
+  const { data: categories } = useQuery(categoriesQuery);
   const [editing, setEditing] = useState<MyService | "new" | null>(null);
+  const [startCategory, setStartCategory] = useState<string | null>(null);
+  // Customers find a provider under a category only once a visible service sits in it.
+  const covered = (services ?? [])
+    .filter((s) => s.is_active)
+    .map((s) => {
+      const c = categories?.find((x) => x.slug === s.category.slug);
+      const parent = c?.parent_id ? categories?.find((x) => x.id === c.parent_id) : undefined;
+      return parent?.slug ?? s.category.slug;
+    });
+  const missing = services && categories ? offeredWithoutServices(account.offered, covered) : [];
   const queryClient = useQueryClient();
   const refresh = () =>
     Promise.all([
@@ -61,10 +73,31 @@ export function ServiceManager({ account }: { account: ProviderAccount }) {
           <h1 className="text-3xl font-extrabold md:text-4xl">Services</h1>
           <p className="mt-1 text-muted-foreground">What you offer and what it costs. Customers see these on your page.</p>
         </div>
-        <Button className="h-11 rounded-full px-5" onClick={() => setEditing("new")}>
+        <Button className="h-11 rounded-full px-5" onClick={() => { setStartCategory(null); setEditing("new"); }}>
           <Plus aria-hidden="true" /> Add service
         </Button>
       </div>
+
+      {missing.length > 0 ? (
+        <div className="mt-6 rounded-3xl bg-brand-soft p-5">
+          <p className="font-semibold">Add a service for each thing you offer</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Customers browsing these categories can't find you yet. Add at least one service with a price to each.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {missing.map((c) => (
+              <Button
+                key={c.slug}
+                variant="outline"
+                className="h-10 rounded-full bg-card px-4"
+                onClick={() => { setStartCategory(c.slug); setEditing("new"); }}
+              >
+                <Plus aria-hidden="true" /> {c.name}
+              </Button>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {services === undefined ? (
         <div className="mt-6 h-40 animate-pulse rounded-3xl bg-secondary" aria-label="Loading services" />
@@ -131,8 +164,9 @@ export function ServiceManager({ account }: { account: ProviderAccount }) {
           </SheetHeader>
           {editing !== null ? (
             <ServiceForm
-              key={editing === "new" ? "new" : editing.id}
+              key={editing === "new" ? `new-${startCategory ?? ""}` : editing.id}
               account={account}
+              startCategory={startCategory}
               service={editing === "new" ? null : editing}
               onDone={async () => {
                 await refresh();
@@ -149,10 +183,12 @@ export function ServiceManager({ account }: { account: ProviderAccount }) {
 function ServiceForm({
   account,
   service,
+  startCategory,
   onDone,
 }: {
   account: ProviderAccount;
   service: MyService | null;
+  startCategory: string | null;
   onDone: () => Promise<void>;
 }) {
   const { data: categories } = useSuspenseQuery(categoriesQuery);
@@ -162,7 +198,7 @@ function ServiceForm({
 
   const [name, setName] = useState(service?.name ?? "");
   const [description, setDescription] = useState(service?.description ?? "");
-  const [category, setCategory] = useState(currentParent?.slug ?? current?.slug ?? account.category?.slug ?? "");
+  const [category, setCategory] = useState(currentParent?.slug ?? current?.slug ?? startCategory ?? account.category?.slug ?? "");
   const [sub, setSub] = useState(currentParent ? (current?.slug ?? GENERAL) : GENERAL);
   const [pricing, setPricing] = useState<PricingModel>(service?.pricing_model ?? "fixed");
   const [price, setPrice] = useState(minorToInput(service?.price_minor ?? null));

@@ -118,13 +118,14 @@ export function providerQuery(slug: string) {
            service_location_type, currency_code, travel_fee_minor, min_booking_minor, accepts_instant,
            is_verified, is_sample, rating_avg, rating_count, completed_bookings,
            city:cities(name, slug, regions(name)),
-           category:service_categories(name, slug, image_url),
+           category:service_categories!primary_category_id(name, slug, image_url),
+           offered:provider_categories(category:service_categories(name, slug, sort_order)),
            branches:business_locations(id, name, neighborhood, address_line, is_primary, city:cities(name)),
            hours:provider_availability(weekday, start_time, end_time),
            areas:service_areas(id, neighborhood, travel_fee_minor, city:cities(name)),
            services:provider_services(id, name, description, pricing_model, price_minor, currency_code,
              duration_minutes, service_location_type, booking_type, sort_order,
-             category:service_categories(name, slug))`,
+             category:service_categories(name, slug, parent_id))`,
         )
         .eq("slug", slug)
         .eq("services.is_active", true)
@@ -132,8 +133,12 @@ export function providerQuery(slug: string) {
         .maybeSingle();
       if (error) throw new Error(error.message);
       if (!data) throw notFound();
+      const mainSlug = data.category?.slug;
       return {
         ...data,
+        offered: data.offered
+          .map((o) => o.category)
+          .sort((a, b) => Number(b.slug === mainSlug) - Number(a.slug === mainSlug) || a.sort_order - b.sort_order),
         branches: [...data.branches].sort(
           (a, b) => Number(b.is_primary) - Number(a.is_primary) || a.name.localeCompare(b.name),
         ),

@@ -8,13 +8,16 @@ import { RouteError, RouteNotFound } from "@/components/layout/RouteStates";
 import { RatingLine } from "@/components/marketplace/ProviderCard";
 import { Button } from "@/components/ui/button";
 import { hoursByDay } from "@/lib/hours";
-import { providerQuery } from "@/lib/marketplace";
+import { categoriesQuery, providerQuery } from "@/lib/marketplace";
 import { durationLabel, formatMoney, priceLabel } from "@/lib/pricing";
 import { locationLabels } from "@/lib/service-location";
 
 export const Route = createFileRoute("/providers/$slug")({
   loader: async ({ context, params }) => {
-    const p = await context.queryClient.ensureQueryData(providerQuery(params.slug));
+    const [p] = await Promise.all([
+      context.queryClient.ensureQueryData(providerQuery(params.slug)),
+      context.queryClient.ensureQueryData(categoriesQuery),
+    ]);
     return { name: p.display_name, tagline: p.tagline, city: p.city.name };
   },
   head: ({ loaderData }) => {
@@ -47,11 +50,18 @@ function ProviderPage() {
   const image = p.cover_url ?? p.category?.image_url;
   const isBusiness = p.provider_type === "business";
 
+  const { data: categories } = useSuspenseQuery(categoriesQuery);
+
+  // Services sit under the type of service they belong to, in the same order as "What we offer".
+  const topName = (s: (typeof p.services)[number]) =>
+    categories.find((c) => c.id === s.category.parent_id)?.name ?? s.category.name;
   const groups = new Map<string, typeof p.services>();
+  for (const o of p.offered) groups.set(o.name, []);
   for (const s of p.services) {
-    const key = s.category.name;
+    const key = topName(s);
     groups.set(key, [...(groups.get(key) ?? []), s]);
   }
+  for (const [name, list] of groups) if (list.length === 0) groups.delete(name);
 
   async function share() {
     const url = window.location.href;
@@ -124,6 +134,27 @@ function ProviderPage() {
               {p.city.regions && p.city.regions.name !== p.city.name ? `, ${p.city.regions.name}` : ""}
             </span>
           </div>
+
+          {p.offered.length > 0 ? (
+            <section className="mt-6" aria-labelledby="offered-heading">
+              <h2 id="offered-heading" className="text-lg font-bold">
+                {isBusiness ? "What we offer" : "What I offer"}
+              </h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {p.offered.map((o) => (
+                  <li key={o.slug}>
+                    <Link
+                      to="/categories/$slug"
+                      params={{ slug: o.slug }}
+                      className="inline-flex min-h-10 items-center rounded-full bg-brand-soft px-4 py-2 text-sm font-semibold"
+                    >
+                      {o.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           <section className="mt-6 rounded-3xl bg-surface p-5">
             <h2 className="text-lg font-bold">Where the service happens</h2>
@@ -223,6 +254,7 @@ function ProviderPage() {
                                   <Clock className="size-3.5" aria-hidden="true" /> {duration}
                                 </span>
                               ) : null}
+                              {s.category.name !== group ? <span>{s.category.name}</span> : null}
                               <span>{locationLabels(s.service_location_type).join(" or ")}</span>
                             </p>
                           </div>

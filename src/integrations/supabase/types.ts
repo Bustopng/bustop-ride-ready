@@ -615,6 +615,43 @@ export type Database = {
           },
         ]
       }
+      provider_categories: {
+        Row: {
+          category_id: string
+          created_at: string
+          id: string
+          provider_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id: string
+          created_at?: string
+          id?: string
+          provider_id: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          id?: string
+          provider_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_categories_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "service_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_categories_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "provider_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       provider_profiles: {
         Row: {
           accepts_instant: boolean
@@ -1019,6 +1056,7 @@ export type Database = {
           p_bio?: string
           p_business_phone?: string
           p_category_slug: string
+          p_category_slugs?: string[]
           p_city_slug: string
           p_display_name: string
           p_legal_name?: string
@@ -1125,6 +1163,7 @@ export type Database = {
         }[]
       }
       set_provider_availability: { Args: { p_slots: Json }; Returns: number }
+      set_provider_categories: { Args: { p_slugs: string[] }; Returns: number }
     }
     Enums: {
       app_role: "customer" | "provider" | "admin"

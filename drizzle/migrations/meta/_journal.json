@@ -64,6 +64,20 @@
       "when": 1797918618410,
       "tag": "0008_restrict_chat_column_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797925027882,
+      "tag": "0009_provider_offered_categories",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797925221548,
+      "tag": "0010_provider_categories_surrogate_key",
+      "breakpoints": true
     }
   ]
 }

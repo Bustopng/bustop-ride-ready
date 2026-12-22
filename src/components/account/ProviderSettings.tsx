@@ -3,11 +3,12 @@ import { MapPin, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { CategoryPicker } from "@/components/forms/CategoryPicker";
 import { Field, FormError, inputClass, OptionSelect } from "@/components/forms/Field";
 import { CoverageCard } from "@/components/provider/CoverageCard";
 import { Button } from "@/components/ui/button";
 import {
-  addBranch, removeBranch, TEAM_SIZES, updateBusiness, updateProviderProfile, type ProviderAccount,
+  addBranch, removeBranch, setProviderCategories, TEAM_SIZES, updateBusiness, updateProviderProfile, type ProviderAccount,
 } from "@/lib/account";
 import { categoriesQuery, citiesQuery } from "@/lib/marketplace";
 import { formatPhone, normalizePhone } from "@/lib/phone";
@@ -54,14 +55,17 @@ function ProfileForm({ account }: { account: ProviderAccount }) {
   const [displayName, setDisplayName] = useState(account.display_name);
   const [tagline, setTagline] = useState(account.tagline ?? "");
   const [bio, setBio] = useState(account.bio ?? "");
-  const [category, setCategory] = useState(account.category?.slug ?? "");
+  const [offered, setOffered] = useState<string[]>(account.offered.map((c) => c.slug));
   const [city, setCity] = useState(account.city.slug);
   const [neighborhood, setNeighborhood] = useState(account.neighborhood ?? "");
   const [where, setWhere] = useState<ServiceLocationType>(account.service_location_type);
   const [error, setError] = useState<string | null>(null);
 
   const save = useMutation({
-    mutationFn: (input: Parameters<typeof updateProviderProfile>[1]) => updateProviderProfile(account.id, input),
+    mutationFn: async (input: Parameters<typeof updateProviderProfile>[1]) => {
+      await setProviderCategories(offered);
+      await updateProviderProfile(account.id, input);
+    },
     onSuccess: async () => {
       await refresh();
       toast.success("Public profile saved");
@@ -74,12 +78,11 @@ function ProfileForm({ account }: { account: ProviderAccount }) {
     setError(null);
     const name = displayName.trim();
     if (name.length < 2) return setError("Enter the name customers will see.");
-    if (!category) return setError("Choose the main service you offer.");
+    if (offered.length === 0) return setError("Choose at least one service you offer.");
     save.mutate({
       displayName: name,
       tagline: tagline.trim() || null,
       bio: bio.trim() || null,
-      categorySlug: category,
       citySlug: city,
       neighborhood: neighborhood.trim() || null,
       serviceLocationType: where,
@@ -98,9 +101,13 @@ function ProfileForm({ account }: { account: ProviderAccount }) {
       <Field label="About" htmlFor="ps-bio" hint="Tell customers what makes your service good.">
         <textarea id="ps-bio" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={1500} rows={4} className={`${inputClass} h-auto py-3`} />
       </Field>
-      <Field label="Main service" htmlFor="ps-category">
-        <OptionSelect id="ps-category" value={category} onChange={setCategory} placeholder="Choose a category" options={categories.filter((c) => c.parent_id === null).map((c) => ({ value: c.slug, label: c.name }))} />
-      </Field>
+      <CategoryPicker
+        label="Services you offer"
+        hint="Choose every type of service you offer. The first one you pick is your main service."
+        options={categories.filter((c) => c.parent_id === null)}
+        value={offered}
+        onChange={setOffered}
+      />
       <Field label="City" htmlFor="ps-city">
         <OptionSelect id="ps-city" value={city} onChange={setCity} placeholder="Choose your city" options={cities.map((c) => ({ value: c.slug, label: c.name }))} />
       </Field>
