@@ -14,7 +14,6 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BookingsRouteImport } from './routes/bookings'
 import { Route as ExploreRouteImport } from './routes/explore'
-import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProviderRouteImport } from './routes/provider'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -27,6 +26,8 @@ import { Route as ProviderSectionRouteImport } from './routes/provider.$section'
 import { Route as ProvidersSlugRouteImport } from './routes/providers/$slug'
 import { Route as AuthenticatedBookServiceIdRouteImport } from './routes/_authenticated/book.$serviceId'
 import { Route as AuthenticatedBookingsBookingIdRouteImport } from './routes/_authenticated/bookings.$bookingId'
+import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authenticated/messages.index'
+import { Route as AuthenticatedMessagesBookingIdRouteImport } from './routes/_authenticated/messages.$bookingId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -50,11 +51,6 @@ const BookingsRoute = BookingsRouteImport.update({
 const ExploreRoute = ExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MessagesRoute = MessagesRouteImport.update({
-  id: '/messages',
-  path: '/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -121,13 +117,24 @@ const AuthenticatedBookingsBookingIdRoute =
     path: '/bookings/$bookingId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMessagesIndexRoute =
+  AuthenticatedMessagesIndexRouteImport.update({
+    id: '/messages/',
+    path: '/messages/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMessagesBookingIdRoute =
+  AuthenticatedMessagesBookingIdRouteImport.update({
+    id: '/messages/$bookingId',
+    path: '/messages/$bookingId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/bookings': typeof BookingsRoute
   '/explore': typeof ExploreRoute
-  '/messages': typeof MessagesRoute
   '/profile': typeof ProfileRoute
   '/provider': typeof ProviderRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
@@ -140,13 +147,14 @@ export interface FileRoutesByFullPath {
   '/provider/': typeof ProviderIndexRoute
   '/book/$serviceId': typeof AuthenticatedBookServiceIdRoute
   '/bookings/$bookingId': typeof AuthenticatedBookingsBookingIdRoute
+  '/messages/$bookingId': typeof AuthenticatedMessagesBookingIdRoute
+  '/messages/': typeof AuthenticatedMessagesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/bookings': typeof BookingsRoute
   '/explore': typeof ExploreRoute
-  '/messages': typeof MessagesRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/become-a-provider': typeof AuthenticatedBecomeAProviderRoute
@@ -158,6 +166,8 @@ export interface FileRoutesByTo {
   '/provider': typeof ProviderIndexRoute
   '/book/$serviceId': typeof AuthenticatedBookServiceIdRoute
   '/bookings/$bookingId': typeof AuthenticatedBookingsBookingIdRoute
+  '/messages/$bookingId': typeof AuthenticatedMessagesBookingIdRoute
+  '/messages': typeof AuthenticatedMessagesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -166,7 +176,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/bookings': typeof BookingsRoute
   '/explore': typeof ExploreRoute
-  '/messages': typeof MessagesRoute
   '/profile': typeof ProfileRoute
   '/provider': typeof ProviderRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
@@ -179,6 +188,8 @@ export interface FileRoutesById {
   '/provider/': typeof ProviderIndexRoute
   '/_authenticated/book/$serviceId': typeof AuthenticatedBookServiceIdRoute
   '/_authenticated/bookings/$bookingId': typeof AuthenticatedBookingsBookingIdRoute
+  '/_authenticated/messages/$bookingId': typeof AuthenticatedMessagesBookingIdRoute
+  '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -187,7 +198,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bookings'
     | '/explore'
-    | '/messages'
     | '/profile'
     | '/provider'
     | '/reset-password'
@@ -200,13 +210,14 @@ export interface FileRouteTypes {
     | '/provider/'
     | '/book/$serviceId'
     | '/bookings/$bookingId'
+    | '/messages/$bookingId'
+    | '/messages/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/bookings'
     | '/explore'
-    | '/messages'
     | '/profile'
     | '/reset-password'
     | '/become-a-provider'
@@ -218,6 +229,8 @@ export interface FileRouteTypes {
     | '/provider'
     | '/book/$serviceId'
     | '/bookings/$bookingId'
+    | '/messages/$bookingId'
+    | '/messages'
   id:
     | '__root__'
     | '/'
@@ -225,7 +238,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bookings'
     | '/explore'
-    | '/messages'
     | '/profile'
     | '/provider'
     | '/reset-password'
@@ -238,6 +250,8 @@ export interface FileRouteTypes {
     | '/provider/'
     | '/_authenticated/book/$serviceId'
     | '/_authenticated/bookings/$bookingId'
+    | '/_authenticated/messages/$bookingId'
+    | '/_authenticated/messages/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -246,7 +260,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BookingsRoute: typeof BookingsRoute
   ExploreRoute: typeof ExploreRoute
-  MessagesRoute: typeof MessagesRoute
   ProfileRoute: typeof ProfileRoute
   ProviderRoute: typeof ProviderRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -290,13 +303,6 @@ declare module '@tanstack/react-router' {
       path: '/explore'
       fullPath: '/explore'
       preLoaderRoute: typeof ExploreRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/messages': {
-      id: '/messages'
-      path: '/messages'
-      fullPath: '/messages'
-      preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -383,6 +389,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBookingsBookingIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/messages/': {
+      id: '/_authenticated/messages/'
+      path: '/messages'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof AuthenticatedMessagesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/messages/$bookingId': {
+      id: '/_authenticated/messages/$bookingId'
+      path: '/messages/$bookingId'
+      fullPath: '/messages/$bookingId'
+      preLoaderRoute: typeof AuthenticatedMessagesBookingIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -391,6 +411,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedBookServiceIdRoute: typeof AuthenticatedBookServiceIdRoute
   AuthenticatedBookingsBookingIdRoute: typeof AuthenticatedBookingsBookingIdRoute
+  AuthenticatedMessagesBookingIdRoute: typeof AuthenticatedMessagesBookingIdRoute
+  AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -398,6 +420,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedBookServiceIdRoute: AuthenticatedBookServiceIdRoute,
   AuthenticatedBookingsBookingIdRoute: AuthenticatedBookingsBookingIdRoute,
+  AuthenticatedMessagesBookingIdRoute: AuthenticatedMessagesBookingIdRoute,
+  AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -423,7 +447,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BookingsRoute: BookingsRoute,
   ExploreRoute: ExploreRoute,
-  MessagesRoute: MessagesRoute,
   ProfileRoute: ProfileRoute,
   ProviderRoute: ProviderRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,

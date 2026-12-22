@@ -45,3 +45,4 @@ use the editor.
 - Booking state changes happen only through the booking database functions, called from `src/lib/bookings.ts`; no direct table writes and no payment code in that module. Why: every transition is checked, logged and notified in one place.
 - Appointment times are computed and shown in the provider's time zone (`countries.timezone`, helpers in `src/lib/datetime.ts`). Why: both sides must read the same time.
 - Build order follows the plan's six phases; see docs/architecture.md.
+- Private booking chat reads and writes live in `src/lib/chat.ts`, with participant-only RLS on `booking_messages`; only recipients may set read receipts. Why: customers and provider owners must never read another booking's messages.

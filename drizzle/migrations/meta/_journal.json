@@ -50,6 +50,20 @@
       "when": 1797865418745,
       "tag": "0006_bookings_require_owned_provider",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797918321858,
+      "tag": "0007_private_booking_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797918618410,
+      "tag": "0008_restrict_chat_column_grants",
+      "breakpoints": true
     }
   ]
 }

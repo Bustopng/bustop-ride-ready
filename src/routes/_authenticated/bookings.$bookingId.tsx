@@ -19,7 +19,7 @@ import { formatMoney, parseMoneyInput } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/bookings/$bookingId")({
-  head: () => ({ meta: [{ title: "Booking | BUSTOP" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Booking | BUSTOP" }, { name: "description", content: "Manage your BUSTOP service booking and message your provider." }, { property: "og:title", content: "Booking | BUSTOP" }, { property: "og:description", content: "Manage your BUSTOP service booking and message your provider." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: BookingPage,
 });
 
@@ -129,6 +129,10 @@ function BookingView({ booking: b, role }: { booking: BookingDetail; role: Booki
           <>for <span className="font-semibold text-foreground">{b.customer_name}</span></>
         )}
       </p>
+
+      <Button asChild variant="outline" className="mt-4 h-12 rounded-full">
+        <Link to="/messages/$bookingId" params={{ bookingId: b.id }}>Message {role === "customer" ? "provider" : "customer"}</Link>
+      </Button>
 
       {/* What needs to happen next, for whoever is looking. */}
       <section className="mt-6 grid gap-3 rounded-3xl bg-surface p-5" aria-label="Next step">
