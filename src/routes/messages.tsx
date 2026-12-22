@@ -20,8 +20,8 @@ export const Route = createFileRoute("/messages")({
     <CustomerShell>
       <ComingSoon
         icon={<MessageCircle className="size-7" aria-hidden="true" />}
-        title="No messages yet"
-        body="Once booking opens, you'll chat with your providers here."
+        title="Messaging is coming soon"
+        body="Chat isn't available yet. For now, share details in your booking note and follow updates in Bookings and Notifications."
       />
     </CustomerShell>
   ),
