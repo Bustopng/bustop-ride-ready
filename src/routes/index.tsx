@@ -78,7 +78,10 @@ function HomePage() {
             className="w-auto border-primary/15 bg-background/60"
           />
           <h1 className="mt-5 max-w-2xl text-4xl font-extrabold leading-[1.05] text-brand-foreground md:text-6xl">
-            Whatever you need done, there's a stop for it.
+            Whatever you need done, there's a stop for it to get things done.
+            <span className="mt-2 block font-display tracking-tight">
+              <span className="text-[1.35em]">B</span>ustop.
+            </span>
           </h1>
           <p className="mt-3 max-w-xl text-base text-brand-foreground/80 md:text-lg">
             Book trusted professionals and businesses{cityName ? ` in ${cityName}` : " across Nigeria"}. Go to
@@ -177,6 +180,7 @@ function HomePage() {
 
       <section className="mx-auto max-w-6xl px-4 pt-10 md:pt-14">
         <h2 className="text-2xl font-bold md:text-3xl">How BUSTOP works</h2>
+        <p className="mt-1 text-muted-foreground">Whatever you need done, there's a stop for it.</p>
         <ol className="mt-4 grid gap-3 md:grid-cols-3">
           {steps.map((s, i) => (
             <li key={s.title} className="rounded-3xl bg-surface p-5">
